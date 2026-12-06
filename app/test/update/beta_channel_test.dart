@@ -1,5 +1,10 @@
-// Builds with a channel token include go.chimneys.ai/beta in their checks
-// and download from it with the token; the token never goes anywhere else.
+// Builds that name a channel origin and a token include its /beta in their
+// checks and download from it with the token; the token never goes anywhere
+// else. DSH Go Lite ships with no channel at all, which is asserted first.
+//
+// Like the copy of the release files, the channel is opt-in
+// (`DSH_BETA_CHANNEL_ORIGIN` + `DSH_BETA_CHANNEL_TOKEN`), so these tests pass
+// the origin explicitly.
 
 import 'dart:convert';
 import 'dart:io';
@@ -18,13 +23,16 @@ import 'support.dart';
 
 const _token = 'dshc_0123456789abcdefghijklmnopqrstuvwxyzABCDEFG';
 const _auth = 'Bearer $_token';
-const _feed = 'https://go.chimneys.ai/beta/update.json';
-const _api = 'https://api.github.com/repos/ccch1mneyyy/dsh-go/releases/latest';
+const _origin = 'https://go.chimneys.ai';
+const _mirror = 'https://dl.example.com';
+const _feed = '$_origin/beta/update.json';
+const _api = 'https://api.github.com/repos/hairyf/dsh-go-lite/releases/latest';
 const _apk = 'dsh-go-1.2.0-arm64.apk';
-const _betaApk = 'https://go.chimneys.ai/beta/1.2.0/$_apk';
-const _githubApk = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/$_apk';
-const _dlFeed = 'https://dl.chimneys.ai/update.json';
-const _githubFeed = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest/download/update.json';
+const _betaApk = '$_origin/beta/1.2.0/$_apk';
+const _githubApk = 'https://github.com/hairyf/dsh-go-lite/releases/download/v1.2.0/$_apk';
+const _dlFeed = '$_mirror/update.json';
+const _dlApk = '$_mirror/download/1.2.0/$_apk';
+const _githubFeed = 'https://github.com/hairyf/dsh-go-lite/releases/latest/download/update.json';
 
 final _bytes = utf8.encode('PK pretend this is the 1.2.0 beta for arm64');
 
@@ -61,11 +69,19 @@ void _expectTokenOnlyOnChannel(FakeHttp http) {
 }
 
 void main() {
-  final sources = buildUpdateSources(channelToken: _token);
+  final sources = buildUpdateSources(mirror: _mirror, channelToken: _token, channelOrigin: _origin);
 
   group('channel', () {
+    test('a token alone does not turn the channel on: the shipped build has none', () {
+      // Test runs define neither DSH_BETA_CHANNEL_ORIGIN nor the token.
+      for (final sources in [defaultUpdateSources(), buildUpdateSources(channelToken: _token)]) {
+        expect(sources.channel, isNull);
+        expect(sources.metadataEndpoints().map((e) => e.id), isNot(contains(UpdateChannel.endpointId)));
+      }
+    });
+
     test('the same manifest uses each official channel host and its token', () {
-      for (final origin in ['https://go.dshtui.com', 'https://go.chimneys.ai']) {
+      for (final origin in ['https://go.dshtui.com', _origin]) {
         final sources = buildUpdateSources(channelToken: _token, channelOrigin: origin);
         final release = parseUpdateManifest(jsonDecode(_manifest()), base: sources.channel!.manifest);
         final download = sources.downloadUrls([release.apks[ApkFlavor.arm64]!.url]).single;
@@ -126,7 +142,7 @@ void main() {
       final urls = sources.downloadUrls([Uri.parse(_betaApk), Uri.parse(_githubApk)]);
       expect(urls.map((u) => u.url.toString()), [
         _betaApk,
-        'https://dl.chimneys.ai/download/1.2.0/$_apk',
+        _dlApk,
         _githubApk,
         'https://ghfast.top/$_githubApk',
         'https://gh-proxy.com/$_githubApk',

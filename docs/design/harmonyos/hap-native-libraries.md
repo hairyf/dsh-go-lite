@@ -1,5 +1,7 @@
 # HAP 原生库与 Node addon 的文件映射
 
+> Lite 版状态：酒馆（`packages/dsh_tavern`）已移除，其中 SQLite 相关内容仅作历史记录。
+
 本项只闭合 JS 入口到两个固定库文件的映射。Linux 已用真实 addon 完成严格仿真；目标库的交叉编译和 ELF 审计已离线完成（`runtime/ohos/node/BUILD.md`），HAP 安装和设备加载均未验证。宿主目录接线另属 P1B/P2 后继版本，不能把本项单独视为可发行的 HAP。
 
 ## 两类文件

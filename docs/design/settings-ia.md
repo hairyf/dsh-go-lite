@@ -75,7 +75,7 @@
 | — | 概览卡 › 账号（或远程主机）；底栏 › 引擎 | 185（`SettingsOverview`，:394） | 卡片 | — | 中 | — |
 | （无标题） | 界面：原生 / 网页 | 189 | 分段 | `ui.mode` | 低 | App |
 | | 语言 | 197 | 分段 | `app_language` | 低 | App |
-| | 性能 › 自动 / 完整 / 轻量，玻璃模糊，界面动效 | 198 | 子页 | `performance.mode/.blur/.animations` | 低 | App，并影响宠物和自动启动的默认值 |
+| | 性能 › 自动 / 完整 / 轻量，玻璃模糊，界面动效 | 198 | 子页 | `performance.mode/.blur/.animations` | 低 | App，并影响自动启动的默认值 |
 | 对话 | 语音识别 › 自动 / 系统 / 引擎 | 204 | 子页 | `voice_recognition_mode` | 低 | App |
 | | 自动执行命令 | 205 | 开关（打开时确认） | `auto_approve_commands` | 中 | 本机的新对话和自动化任务 |
 | | 访问手机文件 | 212 | 开关（确认 + 系统授权） | `phone_storage` | 低 | 本机引擎（会重启） |
@@ -84,7 +84,7 @@
 | | 个人偏好 | 236 | 子页（只在本机引擎时显示） | 本机 AGENTS.md（`replyPrefsProvider`） | 低 | 本机的新对话 |
 | | 我的分享链接 | 243 | 子页 | 托管服务 | 低 | 账号 |
 | | 通知 › 总开关 + 4 类 | 244 | 子页 | `notify_enabled/_done/_failed/_approval/_question` | 中 | App |
-| 外观 | 主题 › 明暗、配色、功能图标、桌面图标、宠物 | 250 | 子页 | 见 §1.4 | 中 | App |
+| 外观 | 主题 › 明暗、配色、功能图标、桌面图标 | 250 | 子页 | 见 §1.4 | 中 | App |
 | | 对话字号 | 251 | 分段 | `chat_text_scale` | 中 | App |
 | | 完成后收起过程 | 259 | 开关 | `fold_completed_turns` | 低 | App |
 | | 网页版手机布局 | 267 | 开关 | `web_phone_layout` | 低 | 网页版 |
@@ -102,7 +102,7 @@
 | | 社区 | 341 | 子页 | — | 低 | — |
 | | 开源许可 | 347 | 子页 | — | 低 | — |
 
-### 1.4 主题与宠物
+### 1.4 主题
 
 | 项 | 下 | 文件 | 存储 | 频率 | 影响面 |
 |---|---|---|---|---|---|
@@ -110,9 +110,6 @@
 | 配色：6 套预设 / 自定义 / 跟随壁纸 | 4 | 同上 `:71` | `appearance.accent_source/.preset/.custom_color` | 中 | App |
 | 功能图标 | 4 | `tile_style_picker.dart` | `tile_style` | 低 | App |
 | 桌面图标 | 4 | `app_icon_picker.dart` | 原生启动器别名（`launcherIconChannelProvider`） | 低 | 系统 |
-| 宠物（主题页最底部） | 4 进页，5 改 | `ui/pets/pet_settings_page.dart` | `pet.pack/.size/.quiet/.hidden_until` | 中 | App |
-| 宠物 › App 外显示、显示时机、今天不再显示 | 5 | `ui/pets/overlay_settings_tile.dart:53` | 原生悬浮窗 | 低 | 系统 |
-| 长按宠物 › 换宠物 / 藏起来 1 小时 / 宠物设置 | 2 | `ui/pets/pet_menu.dart` | 同上 | 中 | App |
 
 ### 1.5 引擎页（3 下）
 
@@ -243,7 +240,7 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 - 「引擎与扩展」一组 9 行，再加插件注入的行，里面同时有引擎、模型、插件、分享、网页版、功能目录和安全模式。
 - 「引擎」和「引擎设置」挨着：前者是本机的运行环境，后者是当前主机（可能是远程主机）的参数。
 - 「通用设置」里装的是网页版的显示和发送选项，外加一个隐私开关（上传对话日志）。
-- 首页组名叫「外观」，组里一行叫「主题」，主题页的第一节又叫「外观」。宠物在主题页最底下。
+- 首页组名叫「外观」，组里一行叫「主题」，主题页的第一节又叫「外观」。
 - 「完成后收起过程」（原生）和「工作步骤收起时机」（网页版）听起来像同一件事。
 - 用户心里想的是「换模型」，入口却叫「模型渠道」。
 
@@ -278,7 +275,6 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 | 换模型 | 顶栏模型胶囊 › 选模型 | 2 | 不变 | 2 |
 | 调思考深度 | 模型胶囊 › 档位 | 2 | 不变 | 2 |
 | 以后新对话都用这个模型 | 没有入口；引擎会记住上次的选择，但界面上看不出来 | — | 设置 › 模型 › 新对话默认 | 5 |
-| 关掉宠物 | 长按宠物 › 宠物设置 › 不显示；或 设置 › 主题 › 宠物 › 不显示 | 3 / 5 | 长按不变；设置 › 宠物 › 不显示 | 3 / 4 |
 | 让 AI 别每步都问我（以后的本机新对话） | 设置 › 自动执行命令 › 确认 | 4 | 设置 › 权限 › 完全权限 › 确认 | 5 |
 | 这个对话别再问了 | 审批卡「本对话都允许」；否则 设置 › 全部功能 › 权限 › 完全权限 › 确认，或打 `/permission` | 1 / 6 | 审批卡不变；输入区 ＋ › 权限 › 完全权限 › 确认 | 1 / 4 |
 | 手机操控别每步都确认 | 设置 › 手机操控 › 确认方式 › 选 | 5 | 不变；手机操控开着时 ＋ › 确认方式 › 选 | 5 / 3 |
@@ -391,7 +387,6 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 │  │ ◉ 主题            雾蓝 · 跟随系统  › │  │
 │  │ ◉ 对话字号         小 [标准] 大 特大 │  │
 │  │ ◉ 完成后收起过程               [  ●] │  │
-│  │ ◉ 宠物                       小鲸  › │  │
 │  ╰──────────────────────────────────────╯  │
 │   通用                                     │
 │  ╭──────────────────────────────────────╮  │
@@ -431,10 +426,9 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 | | 联网搜索 | 子页 | 默认 / 新版 API / 未配置 | 不变 | 引擎设置 › 联网搜索 |
 | | 插件 | 子页 | N 个 | 不变 | 引擎与扩展 |
 | | （插件注入的行） | 子页 | — | 不变 | 引擎与扩展 |
-| **外观**（1 薰衣） | 主题 | 子页 | 配色 · 明暗 | 主题（宠物移出去） | 不变 |
+| **外观**（1 薰衣） | 主题 | 子页 | 配色 · 明暗 | 主题 | 不变 |
 | | 对话字号 | 分段 | — | — | 不变 |
 | | 完成后收起过程 | 开关 | — | — | 不变 |
-| | 宠物 | 子页 | 宠物名 / 不显示 | 宠物 | 主题 › 宠物 |
 | **通用**（5 苔绿） | 界面 | 子页 | 原生 / 网页 | 界面（新） | 首页分段 + 网页版手机布局 + 引擎设置 › 通用设置 |
 | | 语言 | 分段 | — | — | 不变 |
 | | 通知 | 子页 | 已开启 / 已关闭 / 系统已关闭 | 不变 | 对话 |
@@ -710,8 +704,8 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 
 #### 其余页
 
-手机操控、联网搜索、插件、主题、宠物、通知、语音输入、性能、后台运行、远程主机、引擎参数、诊断、账号，内容基本不变，只有这几处改动：
-- 主题页去掉最底下的宠物一节，第一节「外观」改名「明暗」，不再和首页的组名重复。
+手机操控、联网搜索、插件、主题、通知、语音输入、性能、后台运行、远程主机、引擎参数、诊断、账号，内容基本不变，只有这几处改动：
+- 主题页第一节「外观」改名「明暗」，不再和首页的组名重复。
 - 手机操控 › 进阶 › 后台保活改名「后台运行」，打开同一页。
 - 引擎参数（原引擎设置）去掉联网搜索和通用设置，只剩子代理、Agent 循环、命令执行，以及插件那一节。
 
@@ -727,7 +721,6 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 | 语音识别报错 | 提示上的动作 | 「更换」去语音输入页 | — | 只在「没有识别服务」「服务出错」这类能靠换方式解决的错误上加 |
 | 思考过程「翻译」 | 长按 | 翻译设置（目标语言、翻译服务） | 插件命名空间 | 插件开着时才有 |
 | 抽屉的 ⚙ | 长按 | 直接打开设置搜索 | — | 给熟手的捷径，不影响普通点击 |
-| 宠物 | 长按 | 不变（换宠物、藏起来 1 小时、宠物设置） | — | 已经做到 |
 
 ```text
 ╭────────────────────────────────────────────╮
@@ -936,7 +929,7 @@ App 里**没有**单独设「新对话默认模型」的地方：引擎把最后
 ```dart
 // lib/ui/settings/index/settings_index.dart（草图）
 enum SettingsPageId { hub, models, permission, personalization, phone, webSearch, plugins,
-  theme, pets, interface, notifications, voice, performance, background, privacy,
+  theme, interface, notifications, voice, performance, background, privacy,
   engine, remote, engineParams, diagnostics, about, developer, account, /* … */ }
 
 class SettingsPageSpec {
@@ -981,7 +974,6 @@ class SettingSpot {
 - 「保活」找到后台运行；
 - 「别问我」「自动执行命令」都找到权限；
 - 「api key」找到账号和联网搜索；
-- 「宠物」排第一的是宠物页；
 - 不可用的项显示条件；
 - 网页模式下没有「问 AI」。
 
@@ -1092,7 +1084,7 @@ class SettingSpot {
 |---|---|
 | App 本地 | `auto_approve_commands`、`phone_storage`、`visual_replies`、`chat_text_scale`、`fold_completed_turns`、`web_phone_layout`、`auto_start_local`、`ui.mode`、`app_language` |
 | 性能、语音、通知 | `performance.*`、`voice_recognition_mode`、`notify_*` |
-| 外观与宠物 | `appearance.*`、`tile_style`、`pet.*` |
+| 外观 | `appearance.*`、`tile_style` |
 | 远程主机 | `remote_*`、`active_host` |
 | 原生插件、更新 | `native_plugins.*`、`update_auto_check` |
 | 引擎和原生侧 | 引擎命名空间、原生 `setPolicies` 等 |
@@ -1103,7 +1095,7 @@ class SettingSpot {
 
 | 旧 id | 打开 | 说明 |
 |---|---|---|
-| `settings` `appearance` `shared-links` `engine-settings` `all-features` `background` `pets` | 同一页 | `pets` 的父页从主题改成首页；`engine-settings` 页标题改为引擎参数 |
+| `settings` `appearance` `shared-links` `engine-settings` `all-features` `background` | 同一页 | `engine-settings` 页标题改为引擎参数 |
 | `schedules` `cordis` `agent-team` `forum` `community` `ds-bot` `workspaces` `plugins` | 不变 | 仍在全部功能 |
 | `permission` `models` `phone` `remote` | 同一页 | 全部功能里改成「设置」快捷卡 |
 | `agent-presets` `subagent-settings` `agent-loop` `shell-settings` `web-search` `plugin-inventory` `notifications` `account` `engine` `diagnostics` | 同一页 | 离开全部功能，从 `catalogPageLinks` 搬进索引 |
@@ -1119,7 +1111,6 @@ class SettingSpot {
 
 | 文件:行 | 现在 | 改成 |
 |---|---|---|
-| `zh/06-pets.md:7` | `设置 › 主题 › 宠物` | `设置 › 宠物` |
 | `zh/05-web.md:7,24,31` | `设置 › 界面`；`设置 › 网页版手机布局`；`设置 › 网页版` | `设置 › 界面`；`设置 › 界面 › 手机布局`；`设置 › 界面 › 打开网页版` |
 | `zh/03-engine-hosts.md:16,31,43` | `设置 › 引擎 …` | `设置 › 本机引擎 …` |
 | `zh/03-engine-hosts.md:52` | `切换主机 › 管理远程主机` | 保留，另加 `设置 › 远程主机` |
@@ -1149,7 +1140,7 @@ class SettingSpot {
 | 步 | 内容 | 主要文件 | 风险 | 测试 | 依赖 |
 |---|---|---|---|---|---|
 | **S1** 索引和目的地 | `SettingsPageSpec`、`SettingSpot`，先按**现有**结构登记全部设置；`page_links.dart` 改成从索引取页面；新增 ARB 分片 `search_{zh,en}`。界面没有变化 | 新增 `ui/settings/index/`；`links/page_links.dart`；`l10n/parts/search_*.arb` | 低 | `spots_test`；改写 `page_links_test` | — |
-| **S2** 行锚点和高亮 | 行组件加 `spot:`；`AppPage.list` 支持滚到锚点并高亮；所有设置页的行都挂上 spot（机械改动，涉及面广） | `ui/settings/settings_widgets.dart`、`ui/shell/page_frame.dart`；`ui/settings/**`、`ui/engine/**`、`ui/phone/**`、`ui/remote/**`、`ui/providers/**`、`ui/account/**`、`ui/pets/**`、`ui/features/permission_page.dart` 等 | 中：碰到每一个设置页，但不改布局 | `index_sync_test`、`spot_highlight_test`（滚动、高亮、几何不变）；`settings_geometry_test` 原样通过 | S1 |
+| **S2** 行锚点和高亮 | 行组件加 `spot:`；`AppPage.list` 支持滚到锚点并高亮；所有设置页的行都挂上 spot（机械改动，涉及面广） | `ui/settings/settings_widgets.dart`、`ui/shell/page_frame.dart`；`ui/settings/**`、`ui/engine/**`、`ui/phone/**`、`ui/remote/**`、`ui/providers/**`、`ui/account/**`、`ui/features/permission_page.dart` 等 | 中：碰到每一个设置页，但不改布局 | `index_sync_test`、`spot_highlight_test`（滚动、高亮、几何不变）；`settings_geometry_test` 原样通过 | S1 |
 | **S3** 设置搜索 | 搜索页、匹配和排序；首页加搜索胶囊；长按 ⚙ 进搜索；把全部功能的卡也编进索引；没有结果时给出「问 AI」（等 `askAi` 合入后再接，先隐藏） | 新增 `ui/settings/search/`；`settings_screen.dart`；`ui/shell/sessions_drawer.dart` | 低到中：首页 golden 要重出 | `settings_search_test`、`settings_search_golden_test`；重出首页 golden | S2 |
 | **S4** 首页重组和新子页 | 改成六组；新增个性化、界面、隐私与分享、关于；权限页加「手机」一节；模型页加「新对话默认」（看 D7）；本机引擎页加安全模式和危险区；引擎参数页去掉两行；改名；使用说明和技能文件；对照表 | `settings_screen.dart`；新增 `ui/settings/{personalization,interface,privacy,about}_page.dart`；`ui/features/permission_page.dart`；`ui/providers/providers_page.dart`；`ui/engine/engine_screen.dart`；`ui/engine_settings/engine_settings_hub.dart`、`general_settings_page.dart`；`ui/settings/appearance/appearance_page.dart`；`l10n/parts/hub_*.arb`；`docs/guide/**`；`app/assets/skills/dsh-go-guide/**`；`docs/official-parity.md`；`docs/design/plugin-seams.md` | **高**：老用户的记忆、一批 golden、使用说明 | `guide_nav_test`；首页和新页的浅色 / 深色 golden；首页几何（各组图标列对齐、左右 16）；改写 `reply_prefs_entry_test`、`settings_overview_remote_test`、`issue26_permission_defaults_test`、`providers_pages_test`、`seats_pages_test`；`guide_sync.py --check` | S3 |
 | **S5** 全部功能和抽屉 | 全部功能重新分组，末尾加「设置」快捷卡；抽屉身份栏改成全部功能 + 设置；首页去掉全部功能一行 | `ui/features/feature_catalog.dart`、`all_features_page.dart`；`ui/shell/sessions_drawer.dart`；`docs/design/page-design.md` §2 | 中 | `reach_catalog_test`、`features_pages_test`、`page_links_test`；身份栏几何（两个圆键等大，间距相同，和胶囊同高）；抽屉、横屏 golden | S4 |

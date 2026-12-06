@@ -382,12 +382,6 @@ abstract final class AppIcons {
   static const tool = DshGlyphs.wrench;
   static const tip = DshGlyphs.lightbulb;
 
-  /// 伙伴小屋: she now and then asks you to rest with her (companion_page.dart).
-  static const companionInvite = DshGlyphs.chatTeardropText;
-
-  /// 伙伴小屋: her words read aloud (companion_voice.dart). Not the microphone: that is the person's voice.
-  static const companionVoice = DshGlyphs.musicNote;
-
   /// 朗读: a reply read aloud (speech/read_aloud.dart); also the loudspeaker during a call.
   static const readAloud = DshGlyphs.speakerHigh;
 
@@ -421,17 +415,6 @@ abstract final class AppIcons {
   static const balance = DshGlyphs.wallet;
   static const shareConfig = DshGlyphs.export;
   static const chart = DshGlyphs.chartBar;
-
-  /// 设置 › 宠物.
-  static const pet = DshGlyphs.smiley;
-
-  /// 模式 › 酒馆 (role play).
-  static const tavern = DshGlyphs.bookOpen;
-  static const lorebook = DshGlyphs.globe;
-  static const textSpeed = DshGlyphs.cursorText;
-  static const tavernContext = DshGlyphs.clockCounterClockwise;
-  static const tavernReplyLength = DshGlyphs.textAlignLeft;
-  static const tavernTemperature = DshGlyphs.slidersHorizontal;
 
   /// The drawer's key to 模式.
   static const modes = DshGlyphs.stack;

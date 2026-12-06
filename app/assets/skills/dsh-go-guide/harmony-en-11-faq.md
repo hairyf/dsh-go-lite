@@ -40,7 +40,7 @@ Remote connections have separate optional silent audio protection, off by defaul
 
 To keep it going, keep the app on screen, or run it on a connected remote host. HarmonyOS has no battery-optimization or lock-in-Recents steps to try.
 
-Alerts need the app running, and none go out while it's suspended; also turn on the alerts you want in the app's **Notifications** and allow DSH Go notifications in system settings. Scheduled tasks on this phone only fire while the app is running too, and won't run on time while it's suspended.
+Alerts need the app running, and none go out while it's suspended; also turn on the alerts you want in the app's **Notifications** and allow DSH Go Lite notifications in system settings. Scheduled tasks on this phone only fire while the app is running too, and won't run on time while it's suspended.
 
 ## The engine keeps failing to start
 
@@ -67,7 +67,7 @@ Adding the app's sign-in patch alone does not enable the services that headless 
 The top of the system actions page says where things stand:
 
 - **On, waiting for the local engine**: start the local engine.
-- **On, works once you're back in DSH Go**: the system doesn't let background apps do these, so come back to DSH Go.
+- **On, works once you're back in DSH Go Lite**: the system doesn't let background apps do these, so come back to DSH Go Lite.
 - **On, can't connect right now, retrying**: give it a moment.
 - **Not available in this version**: this version doesn't support system actions.
 - **You're connected to a remote host**: switch to **This phone**.
@@ -90,13 +90,6 @@ On this phone's HarmonyOS engine these commands need the Linux environment; see 
 - Downloads are slow or can't connect: set a proxy under **Network proxy** on the same page.
 
 On a remote host these commands run on that host, whatever this switch says.
-
-## The pet is gone
-
-- Not in chats: if the pet page is set to **None**, choose a pet; if it's hidden for an hour, tap **Show now**.
-- Not outside the app: HarmonyOS can't show the pet outside the app; it stays in the app.
-
-See [Pets](06-pets.md).
 
 ## A plugin is installed but doesn't show up
 

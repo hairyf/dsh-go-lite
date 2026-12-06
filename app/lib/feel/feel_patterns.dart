@@ -4,18 +4,18 @@
 //   strength   how much it matters
 //              texture (a reply coming in, a tool at work) .2–.45
 //              touch (a tap, a selection, a switch)         .4–.65
-//              change (a long press, a mode, the launch)    .6–.8
+//              change (a long press, the launch)              .6–.8
 //              outcome (done, waiting on you, failed)       .7–1
 //   sharpness  what kind of thing it is: crisp for the machine's own (code, tools,
 //              switches, the work mode), round for the living and warm (a reply's
-//              words, 伙伴小屋, the tavern's wood)
+//              words, a shared picture)
 //   rhythm     what it means
 //              one beat                    acknowledged
 //              weak → strong               landed: done
 //              two even knocks             waiting for your OK
 //              two knocks, the second up   a question for you
 //              three falling               it failed
-//              a swell, then a beat        arriving (the launch, a mode)
+//              a swell, then a beat        arriving (the launch)
 //
 // The sounds keep the same beats (tool/make_feel_sounds.py), so what you hear
 // and what you feel land together. Android plays the beats as composition
@@ -115,26 +115,9 @@ enum Haptic {
 
   // ── Arrivals: a swell over the visual wind-up, then the beat as it goes ──
 
-  /// The launch screen's whale (lib/launch/whale_motion.dart): the icon drops into the water, the
-  /// whale breaks out of it, it lands as the mark, the bead settles against it. Every gap under a
-  /// second: Android's compositions take no longer pause between primitives.
-  launch([
-    Beat(430, .32, .30),
-    Beat.swell(760, 240, .20, .25),
-    Beat(1000, .50, .35),
-    Beat.swell(1620, 290, .22, .20),
-    Beat(1930, .62, .30),
-    Beat(2250, .30, .85),
-  ]),
+  /// The launch screen takes over: one soft beat as the mark settles in.
+  launch([Beat(0, .32, .30)]),
 
-  /// Back to 工作: crisp, like the tools it holds.
-  modeWork([Beat.swell(0, 420, .25, .60), Beat(480, .78, .85)]),
-
-  /// Into 伙伴小屋: a heartbeat, lub — dub.
-  modeCompanion([Beat.swell(0, 420, .22, .15), Beat(480, .65, .20), Beat(630, .42, .15)]),
-
-  /// Into the tavern: a mug set down on wood, and its small rattle.
-  modeTavern([Beat.swell(0, 420, .28, .30), Beat(480, .92, .10), Beat(570, .32, .45), Beat(650, .18, .45)]),
 
   // ── The microphone ──
 

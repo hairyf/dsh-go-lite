@@ -7,17 +7,12 @@
 
 | 功能 | 通道 / 组件 | 专题 |
 |---|---|---|
-| 朗读（系统 TTS 与 DeepSeek） | `dsh/speech`（`SpeechPlugin.ets`） | [speech-channel](speech-channel.md)、[speech-pcm](speech-pcm.md) |
-| 语音通话：采集、能量判停、播放与输出路由、静音 | `OhosSpeechCall.ets`、`OhosCallCapture.ets`、`OhosCallRoute.ets` | [speech-call-capture](speech-call-capture.md)、[speech-call-playback](speech-call-playback.md) |
-| 实时字幕（系统流式识别） | `StreamingAsrPlugin.ets`、Dart `voice/live_words_model.dart` | [system-captions](system-captions.md) |
-| 伙伴的声音 | `CompanionVoicePlugin.ets` | [speech-channel](speech-channel.md) |
 | 聊天视频 | `MediaVideoPlugin.ets` | [media-video](media-video.md) |
 | 图片桌面快捷方式 | `PictureShortcutPlugin.ets`（AppGallery Kit） | [picture-shortcut](picture-shortcut.md) |
-| 伙伴桌面卡片 | `CompanionFormAbility`、`widget/pages/CompanionCard.ets` | [companion-widget](companion-widget.md) |
 | 本应用键盘几何诊断、自动故障分析 | `OhosKeyboardLog.ets`、`OhosFaultEvents.ets` | [keyboard-geometry](keyboard-geometry.md)、[diagnostics-channel](diagnostics-channel.md) |
 | Linux 环境（TinyEMU 客体，关闭后需重开 App） | `LinuxControl.ets`、`runtime/ohos/linux/` | [app-linux-control-930](app-linux-control-930.md) |
 
-- **仍然没有的。** 手机操控（换成系统操作，`ets/phone/`）、App 外的宠物和悬浮条、无障碍、通知里的审批、App 内更新。用户看到的差别写在 `docs/guide/harmony/`。
+- **仍然没有的。** 手机操控（换成系统操作，`ets/phone/`）、悬浮条、无障碍、通知里的审批、App 内更新。用户看到的差别写在 `docs/guide/harmony/`。
 - **引擎补丁。** `runtime/patches/series` 是唯一顺序，`pins.json` 的 `targetSets.android` 等于 main 的整条链，`targetSets.ohos` 是公共链加 `ohos-*` 覆盖补丁；Android 的运行时字节由门禁对照 main 保证不变。
 - **检查。** 严格 ArkTS 用 `tooling/ohos/check-arkts.sh`；全量门禁用 `tooling/ohos/run-gates.sh`（[GATES.zh.md](../../../tooling/ohos/GATES.zh.md)）。
 

@@ -1,14 +1,13 @@
 # 插件接缝与原生界面声明式自定义（实现规格）
 
 > 2026-10-25。依据只读调研：npm 包 `@deepseek-ai/dsh@0.2.1-rc.2`（其 `node_modules/@deepseek-ai/` 下的官方包）、DSH 0.2.0-rc.2 源码（https://github.com/deepseek-ai/deepseek-harness ）、npm 上 15 个热门浏览器插件抽样。
-> 宠物另见 [pets.md](pets.md)。
 > 调研数据：当前版本的 slot 目录 JSON 在 `app/test/plugins/seams/fixtures/`；插件抽样的结论汇总在 §1.3（重新生成方法见附录 A）。
 
 ## 0. 结论
 
 网页插件进原生 UI，按 slot 走 **「原生适配器优先，网页岛兜底」**：
 
-- 有原生适配器的（插件设置 schema、Cordis 列表、`dsh_ui` 面板、以后的宠物协议）原生画。
+- 有原生适配器的（插件设置 schema、Cordis 列表、`dsh_ui` 面板）原生画。
 - 没有的挂**网页岛**：一个 WebView 加载本机 DSH 的官方网页版，导航到目标位置，只露出目标 slot。
 - 不能做「每条消息一个岛」。岛是整个官方客户端，一个约百 MB 量级，只能整页、面板、浮层三种形态，同屏最多 1–2 个。
 
@@ -66,7 +65,7 @@
 
 - **14/15 依赖自己的宿主侧**（13 个自定义 HTTP 路由，1 个 RPC）。网页岛与宿主同源，这一点天然满足。
 - **7/15 改写官方 DOM**（claude-style、status-rotator、wallpaper-engine 重度改写）。在岛里这些改动作用在被隐藏的官方节点上，无害但失效。
-- 两个宠物插件不走 slot，直接挂 `document.body` 或用 `webServer.tapIndex` 注入 HTML。
+- 部分浮层插件不走 slot，直接挂 `document.body` 或用 `webServer.tapIndex` 注入 HTML。
 
 ### 1.4 声明式这条路
 
@@ -83,7 +82,7 @@
                     └───────────────┬───────────────────────┘
 原生界面里的「座位」 PluginSeat(slot, sessionId?)
    └─ SeatPlanner：过滤官方占用者 → 每个第三方占用者选一种呈现
-        ├─ 原生适配器（注册表命中）：schema 表单 / Cordis 列表 / dsh_ui 面板 / 宠物协议
+        ├─ 原生适配器（注册表命中）：schema 表单 / Cordis 列表 / dsh_ui 面板
         ├─ 网页岛（slot 可做岛）：整页岛 / 面板岛 / 浮层岛（§6）
         ├─ 「在网页版打开」行（岛不可用：远程无网页、内存紧张、slot 不支持）
         └─ 隐藏（ui.json 或用户设置关掉）
@@ -108,7 +107,7 @@
 | **P1** | conversation.input.dock / input.left / input.right / input.overlay / composer.dock（list · session） | 聊天页一个「插件」面板（只在有第三方占用者时出现入口） | 面板岛：一个 WebView 把这几个 slot 竖排露出 |
 | **P1** | conversation.session.header.actions / utilities（list · session） | 同一个「插件」面板顶部 | 面板岛 |
 | **P1** | settings.general.item（list · root） | 设置 › 能力分组里「插件」一行下面 | 整页岛（打开「通用」分区并只露出第三方条目） |
-| **P2** | shell.overlay（list · root） | 全屏透明浮层 | 浮层岛，逐个插件由用户手动开启；宠物走原生（pets.md） |
+| **P2** | shell.overlay（list · root） | 全屏透明浮层 | 浮层岛，逐个插件由用户手动开启 |
 | **P2** | 声明式面板（新 surface，见 §4.3） | 会话详情页「插件」页签 / 聊天页面板 | 原生 `dsh_ui` 面板 |
 | 不做岛 | conversation.chat.turnTail / assistant-actions / chat.node / user.text.node、tool.call.toolview / tool.call.images（消息级） | 消息流 | 每条消息一个平台视图会拖垮滚动和内存。只给「在网页版查看」入口，长期靠声明式 |
 | 不做 | root、sidebar*、conversation.header / composer.bar / session、main.conversation、shell.leading / bottom、settings.trigger / header / launcher 等 `shadows-shipped-ui` 替换点 | — | 原生界面是我们的；换肤类需求走 ui.json 主题 |
@@ -176,7 +175,6 @@ class PluginSeat extends ConsumerWidget {
 | `schema-config` | plugins.bundle.config、plugins.row.config、settings.section | 该包在 `settings/describe` 有 namespace 且 `autoGenerate != false` | 复用 `schema_form.dart` |
 | `cordis` | tool.view.cordis | 总是（列表部分） | 复用 `app/lib/ui/cordis/`；交互区仍是岛 |
 | `dsh-ui-panel` | 声明式面板 surface（§4.3） | 包注册了 `dshGoPanels` | `dsh_ui` 渲染器 + 新增块 |
-| `pet` | shell.overlay | 包声明 Codex / linxin manifest | 以后做（pets.md） |
 
 ### 4.3 声明式面板（P2，给愿意适配原生的插件）
 
@@ -240,7 +238,7 @@ ctx.dshGoPanels.register({
 | 面板岛 | P1 聊天页「插件」面板 | 固定高度的底部面板；内容高度经 `size` 上报，超出就内部滚动 | 面板拖动把手是原生的；WebView 区域内的手势全交给 WebView |
 | 浮层岛（P2） | shell.overlay | 全屏透明，叠在原生界面上 | 原生 `RenderBox.hitTest` 只认岛上报的命中区（≤16 个矩形，10 Hz 节流），区外触摸落到下层 Flutter 组件。可行的依据：Flutter 先在 Dart 侧做命中测试，平台视图只有被命中才收到事件（webview_flutter_android 4.14.1 默认 TLHC） |
 
-浮层岛的已知限制：移动中的元素（被甩出去的宠物）命中区有约 100 ms 滞后；整页常驻一个完整客户端。所以只做逐插件手动开启，宠物走原生。
+浮层岛的已知限制：移动中的元素命中区有约 100 ms 滞后；整页常驻一个完整客户端。所以只做逐插件手动开启。
 
 ### 6.3 桥接 API
 
@@ -299,7 +297,7 @@ ctx.dshGoPanels.register({
 ### 9.1 问题
 
 - `dsh-host-webserver` 只做路由分发，不做鉴权（`dsh-host-webserver/lib/index.js` 的 `handle`：`match` 命中即调 handler）。官方 `/api` 自己验 cookie，插件注册的前缀路由多数不验。
-- dsh-pet 的 `/dsh-pet-7340/chat` 能直接花用户模型额度（`pets.md` §3.1）。
+- 插件自己的前缀路由可能直接花用户模型额度，也能读写本机文件。
 - 本机引擎监听 `127.0.0.1:3080`，Android 上回环地址对所有 App 共享，任何装了联网权限的 App 都能调这些路由。手机浏览器里的网页也能对它发「简单请求」（CSRF / DNS rebinding）。
 - 抽样里 13/15 的插件有自定义路由。
 
@@ -365,7 +363,6 @@ ctx.dshGoPanels.register({
 | `density` | compact / comfortable | （新设置） |
 | `hide` | 枚举：turnFooter、tokenCount、reasoningDetails、activityStrip、whaleTail、todoPill、goalBar、pluginCapsule（App 的「插件」聚合入口） | 「折叠已完成回合」等对应项 |
 | `theme` | `mode`：system / light / dark；`accentPreset`：mist / daiqing / dusk / turquoise / amber / graphite（`app/lib/ui/theme/accent.dart`）；或 `accent`：`#RRGGBB` | 外观页的主题、强调色 |
-| `pet` | `id`、`position`（四角）、`quiet`；宠物功能落地前只校验不生效 | 宠物设置 |
 | `shortcuts` | 平板键盘；`keys` 形如 `ctrl+k`、`ctrl+shift+n`，不得覆盖系统和输入法保留键；≤ 20 条 | — |
 | `plugins.seats` | `{slot: {package: "native" \| "island" \| "web" \| "hidden"}}`，接入 §4 的 `SeatOverrides` | — |
 
@@ -456,7 +453,7 @@ class FromUiJsonBadge extends StatelessWidget { … }     // 「来自 ui.json�
 | 项 | 涉及部分 | 通过标准 |
 |---|---|---|
 | 单岛内存 | 网页岛 | 真机 `dumpsys meminfo`：App 进程 + WebView 渲染进程的增量，写回本文 §7 |
-| 隔离配方 | 网页岛 | settings.section（dsh-pet「桌宠配置」）、plugins.bundle.config、sidebar.right.pane.tab、main 四类各一个真插件，`ready` 后只露目标内容 |
+| 隔离配方 | 网页岛 | settings.section、plugins.bundle.config、sidebar.right.pane.tab、main 四类各一个真插件，`ready` 后只露目标内容 |
 | force-dark 跟随 | 网页岛 | App 切深色后岛内 `matchMedia('(prefers-color-scheme: dark)')` 为 true，DSH 主题为 system 时跟随 |
 | 岛模式遮官方条目 | 宿主桥接 | 在 `conversation.input.dock` 用同 id、更低 priority 注册空组件，官方条目消失，第三方条目保留 |
 | G1 守卫 | 路由守卫 | 构建期列出全部路由：无 cookie 401 / 403；网页版、插件页面、App 原生功能回归全部正常 |

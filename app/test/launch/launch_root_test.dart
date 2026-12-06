@@ -4,7 +4,6 @@
 
 import 'package:dsh_app/app.dart';
 import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/launch/whale_motion.dart';
 import 'package:dsh_app/launch/startup_trace.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
@@ -86,8 +85,8 @@ void main() {
 
   // Riverpod stops a consumer under a TickerMode that is off from hearing its providers: the app
   // under the launch screen was under one (#2286), so RootGate never saw the engine's state arrive,
-  // never said it was ready, and the launch screen waited for a tap after the whale.
-  testWidgets('RootGate under the launch screen: the state it waits for comes mid-motion, the layer goes', (
+  // never said it was ready, and the launch screen waited for a tap.
+  testWidgets('RootGate under the launch screen: the state it waits for comes, the layer goes', (
     tester,
   ) async {
     usePhone(tester);
@@ -121,9 +120,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(channel.marks, contains('ready'));
-    for (var t = 600; t < WhaleMotion.total.inMilliseconds + 700; t += 20) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
     expect(LaunchController.active.value, isNull);
     expect(find.text('home'), findsOneWidget);
   });
@@ -209,7 +207,7 @@ void main() {
     }, variant: ios);
   });
 
-  testWidgets('the app root notes when this phone\'s engine is running; the whale plays on', (tester) async {
+  testWidgets('the app root notes when this phone\'s engine is running; the layer goes', (tester) async {
     usePhone(tester);
     final channel = FakeLaunchChannel();
     final c = LaunchController(snapshot: snapshotFor(sdk: 30, systemSplash: false, coldEngine: true), channel: channel);
@@ -231,8 +229,7 @@ void main() {
     );
     await tester.pump();
     c.ready();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(c.phase, LaunchPhase.playing);
+    await tester.pump();
     runtime.emit(
       const LocalRuntimeState(
         loaded: true,
@@ -242,10 +239,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(channel.marks, contains('engine'));
-    expect(c.phase, LaunchPhase.playing);
-    for (var t = 0; t < WhaleMotion.total.inMilliseconds + 400; t += 20) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(LaunchController.active.value, isNull);
   });
@@ -266,12 +260,11 @@ void main() {
     );
     await tester.pump();
     c.ready();
-    // Providers settling at launch build the root again, mid-motion.
+    // Providers settling at launch build the root again, while the layer fades.
     await _rebuildRoot(tester);
     await _rebuildRoot(tester);
-    for (var t = 0; t < WhaleMotion.total.inMilliseconds + 700; t += 20) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
     expect(LaunchController.active.value, isNull);
   });
 
@@ -300,7 +293,9 @@ void main() {
 
   testWidgets('the app root: the layer over everything, then gone; the page keeps its state', (tester) async {
     usePhone(tester);
-    final c = LaunchController(snapshot: snapshotFor(sdk: 30, systemSplash: false), channel: FakeLaunchChannel());
+    // A system splash still to be handed over: the layer rests on its first picture while the
+    // page under it is already built.
+    final c = LaunchController(snapshot: snapshotFor(sdk: 35, systemSplash: true), channel: FakeLaunchChannel());
     LaunchController.active.value = c;
     await tester.pumpWidget(
       ProviderScope(
@@ -310,17 +305,19 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(LaunchOverlay), findsOneWidget);
-    expect(c.phase, LaunchPhase.playing);
+    expect(c.phase, LaunchPhase.cover);
     // The page is there but not painted under it. A tap skips the launch screen, and doesn't
     // reach the page.
     expect(find.text('taps 0'), findsNothing);
     expect(find.text('taps 0', skipOffstage: false), findsOneWidget);
     await tester.tap(find.byKey(LaunchOverlay.skipKey));
     await tester.pump();
+    expect(find.text('taps 0'), findsNothing);
+    expect(c.phase, LaunchPhase.cover);
+    await c.handOver(const Rect.fromLTWH(115, 342, 160, 160), removed: true);
+    await tester.pump();
     expect(find.text('taps 0'), findsOneWidget);
     expect(c.phase, LaunchPhase.leaving);
-    c.ready();
-    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(c.phase, LaunchPhase.gone);

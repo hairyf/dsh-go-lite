@@ -36,7 +36,6 @@ void main() {
   group('feature → items', () {
     test('on vivo', () {
       expect(accessItemsFor(AccessFeature.files, 'vivo'), [AccessItem.storage]);
-      expect(accessItemsFor(AccessFeature.pet, 'vivo'), [AccessItem.overlay]);
       expect(accessItemsFor(AccessFeature.phone, 'vivo'), [
         AccessItem.notifications,
         AccessItem.accessibility,
@@ -62,7 +61,7 @@ void main() {
       expect(accessItemsFor(AccessFeature.phone, 'oppo'), [AccessItem.notifications, AccessItem.accessibility]);
     });
 
-    test('the walk takes each item once: dialogs, pages, the makers\' pages, the window last', () {
+    test('the walk takes each item once: dialogs, pages, the makers\' pages', () {
       expect(accessWalk(AccessFeature.values, 'vivo'), _i);
       expect(accessWalk({AccessFeature.phone, AccessFeature.background}, 'xiaomi'), [
         AccessItem.notifications,
@@ -72,11 +71,7 @@ void main() {
         AccessItem.accessibility,
         AccessItem.popup,
       ]);
-      expect(accessWalk({AccessFeature.pet, AccessFeature.phone}, null), [
-        AccessItem.notifications,
-        AccessItem.accessibility,
-        AccessItem.overlay,
-      ]);
+      expect(accessWalk({AccessFeature.phone}, null), [AccessItem.notifications, AccessItem.accessibility]);
       expect(accessWalk(const [], 'vivo'), isEmpty);
     });
   });

@@ -73,9 +73,6 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphone
 
-      - name: Check pet overlay recovery and production state contracts
-        run: bash tooling/ios/pet-overlay-tests/contract.sh
-
       - name: Check real readiness crypto and the enabled Swift native interface
         run: |
           python3 tooling/ios/tests/phone-self-runner.test.py -v
@@ -190,7 +187,6 @@ jobs:
           xcrun swiftc -swift-version 5 -typecheck \
             -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             -target arm64-apple-ios17.0-simulator \
-            app/ios/Runner/PetOverlay/PetOverlayState.swift \
             app/ios/Runner/IOSAudioSessionCoordinator.swift app/ios/Runner/IOSBackgroundProtection.swift
           python3 tooling/ios/engine-smoke/test-pause-task.py
           python3 tooling/ios/engine-smoke/test-engine-background.py
@@ -516,7 +512,7 @@ jobs:
           node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           "$node" tooling/ios/engine-smoke/tools-check.mjs --simulator "$DSH_SIMULATOR" --app app/build/ios/iphonesimulator/Runner.app --work "$RUNNER_TEMP/tools-check"
 
-      - name: Exercise Swift phone and companion voice contracts
+      - name: Exercise Swift phone contracts
         id: swift
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         working-directory: app
@@ -524,7 +520,7 @@ jobs:
           suites="IOSPhoneSelfRunnerTests IOSPhonePairingStoreTests IOSPhoneCoreDeviceTests IOSPhoneScreenTests
             IOSPhoneDDIBackgroundTests IOSPhoneOperationTests IOSPhoneApprovalTests IOSPhoneClipboardTests
             IOSPhoneXCTestObservationTests IOSPhoneRPCDispatchTests IOSPhoneTaskConsentTests
-            IOSPhoneResultEnvelopeTests IOSCompanionVoiceTests IOSAudioSessionCoordinatorTests"
+            IOSPhoneResultEnvelopeTests IOSAudioSessionCoordinatorTests"
           only=(); for suite in $suites; do only+=("-only-testing:RunnerTests/$suite"); done
           bundle="$RUNNER_TEMP/swift-contracts.xcresult"
           status=0
@@ -578,18 +574,6 @@ jobs:
             ${{ runner.temp }}/swift-contracts.xcresult
             ${{ runner.temp }}/swift-contracts.log
           retention-days: 7
-
-      - name: Capture the native pet renderer in the simulator
-        if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
-        run: bash tooling/ios/pet-overlay-tests/capture-simulator.sh "$DSH_SIMULATOR" "$RUNNER_TEMP/pet-overlay"
-
-      - name: Keep the native pet frames and capture receipt
-        if: ${{ !inputs.regression_only && !inputs.archive_only && always() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: ios-pet-overlay
-          path: ${{ runner.temp }}/pet-overlay/
-          if-no-files-found: ignore
 
       - name: Keep what the tools answered
         if: ${{ !inputs.regression_only && !inputs.archive_only && always() }}

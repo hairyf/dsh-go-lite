@@ -14,7 +14,6 @@ import '../../../state/android_features.dart';
 import '../../../state/chat_state.dart';
 import '../../../state/run_pulse.dart';
 import '../../common/fluid_bits.dart';
-import '../../pets/pet_perch.dart';
 import '../../theme/theme.dart';
 import '../activity_copy.dart';
 import '../run_info.dart';
@@ -116,29 +115,18 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
         _drive(shown != null);
         final strip = _last;
         if (strip == null) return const SizedBox(width: double.infinity);
-        // The chat page's pet stands on the strip: one mascot a screen, so
-        // the whale tail steps aside while it does.
-        final perches = PetPerchScope.maybeOf(context);
         return AnimatedBuilder(
           animation: _height,
           builder: (context, child) => Align(alignment: Alignment.topCenter, heightFactor: _height.value, child: child),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: PetPerch(
-              kind: PerchKind.strip,
-              active: shown != null,
-              child: ValueListenableBuilder<PerchKind?>(
-                valueListenable: perches?.occupied ?? _noPet,
-                builder: (context, occupied, _) => ActivityStrip(
-                  activity: strip,
-                  speedLevel: _lastLevel,
-                  tokensPerSecond: () => pulse.tokensPerSecond,
-                  onTap: shown == null ? null : widget.onTap,
-                  todoProgress: widget.todoProgress,
-                  whale: occupied != PerchKind.strip,
-                  operatingSystem: operatingSystem,
-                ),
-              ),
+            child: ActivityStrip(
+              activity: strip,
+              speedLevel: _lastLevel,
+              tokensPerSecond: () => pulse.tokensPerSecond,
+              onTap: shown == null ? null : widget.onTap,
+              todoProgress: widget.todoProgress,
+              operatingSystem: operatingSystem,
             ),
           ),
         );
@@ -146,9 +134,6 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
     );
   }
 }
-
-/// Outside a pet stage nothing ever stands on the strip.
-final _noPet = ValueNotifier<PerchKind?>(null);
 
 class ActivityStrip extends StatefulWidget {
   const ActivityStrip({
@@ -178,7 +163,7 @@ class ActivityStrip extends StatefulWidget {
   /// 右端的待办进度;聊天页上方有待办条时关掉,免得说两遍。
   final bool todoProgress;
 
-  /// 左端的鲸尾。宠物站在胶囊上时收起(位置一起收掉,左右内边距相等)。
+  /// 左端的鲸尾。
   final bool whale;
 
   /// 当前运行平台(`operatingSystemProvider`),用于混入对应平台的专属技巧。

@@ -375,7 +375,7 @@ private final class RecorderSession: VoiceSession {
 private struct NoMicrophone: Error {}
 
 /// A main-thread recording lease. The coordinator retains the original App
-/// baseline; a preempted PiP tuple is never saved here and later resurrected.
+/// baseline; a preempted tuple is never saved here and later resurrected.
 private final class Microphone {
   var onRevoked: (() -> Void)?
   private let engine = AVAudioEngine()

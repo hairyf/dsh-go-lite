@@ -70,11 +70,13 @@ void main() {
     expect(files.map((file) => file.origin), [ArtifactOrigin.delivered, ArtifactOrigin.delivered]);
   });
 
-  test('materialization reads the requested file rather than its ordinary sibling', () async {
-    final directory = await Directory.systemTemp.createTemp('artifact-whitespace-');
-    addTearDown(() => directory.delete(recursive: true));
-    final ordinary = File('${directory.path}/report.pdf')..writeAsStringSync('ordinary sibling');
-    final spaced = File('${directory.path}/report.pdf ')..writeAsStringSync('requested trailing-space file');
+  test(
+    'materialization reads the requested file rather than its ordinary sibling',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('artifact-whitespace-');
+      addTearDown(() => directory.delete(recursive: true));
+      final ordinary = File('${directory.path}/report.pdf')..writeAsStringSync('ordinary sibling');
+      final spaced = File('${directory.path}/report.pdf ')..writeAsStringSync('requested trailing-space file');
     const channel = MethodChannel('dsh/files');
     final requests = <String>[];
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -96,7 +98,7 @@ void main() {
     expect(await materialized.readAsString(), 'requested trailing-space file');
     expect(requests, ['/root/report.pdf ']);
     expect(await ordinary.readAsString(), 'ordinary sibling');
-  });
+  }, skip: Platform.isWindows ? 'Windows trims trailing spaces from file names' : null);
 
   testWidgets('the real Markdown image reader receives the decoded trailing space', (tester) async {
     final reader = _ImageReader();

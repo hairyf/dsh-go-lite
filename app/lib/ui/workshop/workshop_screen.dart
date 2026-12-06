@@ -1,5 +1,5 @@
-// 创意工坊: pets and companions other people made (发现), what came from
-// there onto this phone (已安装), and what this person sent in (我的投稿).
+// 创意工坊: themes other people made (发现), what came from there onto this
+// phone (已安装), and what this person sent in (我的投稿).
 //
 // A list page with a detail sheet, like the plugin market
 // (docs/design/page-design.md §1 C, §3 插件). Every state it shows comes from

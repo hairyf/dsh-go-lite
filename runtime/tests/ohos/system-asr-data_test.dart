@@ -4,8 +4,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data' show Float32List;
 
-import 'package:dsh_app/speech/call/voice_call.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/streaming_asr_state.dart';
 import 'package:dsh_app/voice/live_words.dart';
@@ -18,7 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../app/test/speech/speech_fakes.dart'
-    show FakeCloud, FakeConversation, FakeOut;
+    show FakeCloud;
 
 const _asrChannel = MethodChannel('dsh/streaming_asr');
 const _voiceChannel = MethodChannel('dsh/voice');
@@ -924,59 +922,4 @@ void main() {
     expect(await retry.read(ohosStreamingAsrReadyProvider.future), SystemAsrReadiness.ready);
   });
 
-  test('caption failure stops only its tap and leaves the real call controller active', () async {
-    final audio = SpeechAudio();
-    final call = VoiceCallController(
-      audio: audio,
-      conversation: FakeConversation(),
-      recognizer: () async => FakeCloud(),
-      voice: FakeOut.new,
-      choices: () async => (
-        bargeIn: true,
-        speaker: true,
-        spokenHint: null,
-        pause: CallPause.quick,
-      ),
-    );
-    addTearDown(() {
-      call.dispose();
-      audio.dispose();
-    });
-    await call.start();
-    expect(call.phase, CallPhase.listening);
-    final asr = native.asr();
-    final pcm = native.pcm();
-    final failures = <Object>[];
-    final live = native.captions(asr, pcm, call.live, onFailure: failures.add);
-    await live.start();
-    await native.method(_speechChannel.name, 'event', {
-      'type': 'speechStart',
-      'over': false,
-    });
-    await native.event(native.run, 'partial', text: '正在通话');
-    expect(call.heard, '正在通话');
-    await native.event(native.run, 'error', reason: 'recognizer unavailable');
-    await _flush();
-    expect(live.failure, isA<PlatformException>());
-    expect(failures, hasLength(1));
-    expect(call.phase, CallPhase.hearing);
-    expect(call.ended, isNull);
-    expect(call.heard, isEmpty);
-    expect(
-      native.speechCalls.where((value) => value.method == 'callStop'),
-      isEmpty,
-    );
-    expect(native.disabledTaps, 1);
-    await native.method(_speechChannel.name, 'event', {
-      'type': 'micLevel',
-      'value': 0.75,
-    });
-    expect(call.micLevel, 0.75);
-    call.hangUp();
-    await _flush();
-    expect(
-      native.speechCalls.where((value) => value.method == 'callStop'),
-      hasLength(1),
-    );
-  });
 }

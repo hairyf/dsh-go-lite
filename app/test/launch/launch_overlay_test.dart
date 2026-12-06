@@ -1,15 +1,14 @@
 // 启动画面: the overlay sampled frame by frame. Its first frame must be the system picture
 // (same square, same pixels' place), it follows Android 12+'s measured splash before the
-// splash fades, it plays only after the hand-over, and it plays the whale through before it goes
-// — unless tapped away, or with 减少动画, when it goes the moment the app is ready.
+// splash fades, and then it shows the still mark: there is no motion to play, so the layer
+// goes as soon as the app is usable — unless tapped away, or with 减少动画, when it goes the
+// moment the app is ready.
 
 import 'dart:ui' as ui;
 
 import 'package:dsh_app/feel/feel.dart';
 import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/launch/whale_motion.dart';
 import 'package:dsh_app/ui/launch/launch_overlay.dart';
-import 'package:dsh_app/ui/launch/whale_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,8 +23,6 @@ double _iconOpacity(WidgetTester tester) =>
 
 /// Where the system centres a 320 px icon on the 780 × 1688 px phone: (230, 684) px.
 const _systemRect = Rect.fromLTWH(115, 342, 160, 160);
-
-final _total = WhaleMotion.total.inMilliseconds;
 
 /// Lets a test end mid-launch: tapped away, and nothing is left waiting.
 Future<void> _finish(WidgetTester tester, LaunchController c) async {
@@ -75,7 +72,6 @@ void main() {
       // Whole physical pixels: the icon's pixels land 1:1 on the screen's.
       expect(_systemRect.left * 2 % 1, 0);
       expect(_systemRect.top * 2 % 1, 0);
-      expect(whaleCanvas, findsNothing);
       expect(c.phase, LaunchPhase.cover);
       expect(channel.marks, ['firstFrame']);
       await _finish(tester, c);
@@ -90,26 +86,22 @@ void main() {
       await _finish(tester, c);
     });
 
-    testWidgets('Android 8–11: gradient, and the motion starts at once', (tester) async {
+    testWidgets('Android 8–11: gradient, and the still mark from the first frame', (tester) async {
       final c = await start(tester, sdk: 30, systemSplash: false);
       final box = tester.widget<DecoratedBox>(
         find.descendant(of: find.byType(LaunchBackground), matching: find.byType(DecoratedBox)),
       );
       final gradient = (box.decoration as BoxDecoration).gradient! as LinearGradient;
       expect(gradient.colors, const [Color(0xFFEBF1FE), Color(0xFFF6F7FC)]);
-      expect(rectOf(tester, _icon), _systemRect);
       await tester.pump();
       expect(c.phase, LaunchPhase.playing);
-      // The whale takes over from the system's icon, in its square.
-      expect(_icon, findsNothing);
-      expect(whaleOf(tester).cover, _systemRect);
-      expect(whaleOf(tester).scene.icon, icon);
-      await tester.pump(const Duration(milliseconds: 640));
-      expect(whaleMs(tester), closeTo(640, 1));
+      // No motion: the system's icon stays where it was, whole.
+      expect(rectOf(tester, _icon), _systemRect);
+      expect(_iconOpacity(tester), 1);
       await _finish(tester, c);
     });
 
-    testWidgets('HarmonyOS: the still picture holds until the app is ready, then the motion plays', (tester) async {
+    testWidgets('HarmonyOS: the still picture holds until the app is ready, then the layer goes', (tester) async {
       // A cold start of the in-process engine, as every HarmonyOS cold start is.
       final c = await start(tester, sdk: 26, systemSplash: false, motionAfterReady: true, coldEngine: true);
       await tester.pump(const Duration(milliseconds: 500));
@@ -117,18 +109,18 @@ void main() {
       expect(rectOf(tester, _icon), _systemRect);
       c.ready();
       await tester.pump();
-      expect(c.phase, LaunchPhase.playing);
-      await tester.pump(const Duration(milliseconds: 640));
-      expect(whaleMs(tester), closeTo(640, 1));
+      // Nothing to play: the layer goes as soon as it is usable.
+      expect(c.phase, LaunchPhase.leaving);
       c.engineReady();
       await tester.pump();
-      // The engine answering is only noted: the motion plays on.
-      expect(c.phase, LaunchPhase.playing);
+      expect(c.phase, isIn([LaunchPhase.leaving, LaunchPhase.gone]));
       expect(channel.marks, contains('engine'));
-      await _finish(tester, c);
+      await tester.pump(const Duration(milliseconds: 320));
+      await tester.pump();
+      expect(c.phase, LaunchPhase.gone);
     });
 
-    testWidgets('HarmonyOS: an app not ready in 1.2 s gets the motion anyway', (tester) async {
+    testWidgets('HarmonyOS: an app not ready in 1.2 s plays anyway', (tester) async {
       final c = await start(tester, sdk: 26, systemSplash: false, motionAfterReady: true);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1100));
@@ -138,25 +130,28 @@ void main() {
       await _finish(tester, c);
     });
 
-    testWidgets('built anew after the motion started (HarmonyOS): it still plays', (tester) async {
+    testWidgets('built anew after it started (HarmonyOS): the layer stays', (tester) async {
       final c = await start(tester, sdk: 26, systemSplash: false);
       await tester.pump();
       expect(c.phase, LaunchPhase.playing);
       // A parent of another type remounts the layer, as MaterialApp's Theme / AnimatedTheme swap did.
       await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: launchApp(c)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 640));
-      expect(whaleMs(tester), closeTo(640, 1));
+      expect(c.phase, LaunchPhase.playing);
+      expect(_icon, findsOneWidget);
       await _finish(tester, c);
     });
 
-    testWidgets('dark: the night page colour and the dark whale', (tester) async {
+    testWidgets('dark: the night page colour and the same still mark', (tester) async {
       final c = await start(tester, dark: true, sdk: 30, systemSplash: false);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 700));
       expect(c.phase, LaunchPhase.playing);
-      expect(whaleOf(tester).scene.dark, isTrue);
-      expect(whaleOf(tester).scene.colours, same(WhaleColours.dark));
+      final box = tester.widget<DecoratedBox>(
+        find.descendant(of: find.byType(LaunchBackground), matching: find.byType(DecoratedBox)),
+      );
+      final gradient = (box.decoration as BoxDecoration).gradient! as LinearGradient;
+      expect(gradient.colors, const [Color(0xFF1D222C), Color(0xFF1B1C23)]);
+      expect(rectOf(tester, _icon), _systemRect);
       await _finish(tester, c);
     });
   });
@@ -171,7 +166,7 @@ void main() {
       await _finish(tester, c);
     });
 
-    testWidgets('follows the measured splash before it fades, then plays there', (tester) async {
+    testWidgets('follows the measured splash before it fades, then shows there', (tester) async {
       final c = await start(tester);
       // A vendor's splash: a little higher and smaller than AOSP's.
       const vendor = Rect.fromLTWH(125, 300, 140, 140);
@@ -186,7 +181,7 @@ void main() {
       expect(channel.calls, contains('reveal'));
       expect(c.phase, LaunchPhase.playing);
       await tester.pump();
-      expect(whaleOf(tester).cover, vendor);
+      expect(rectOf(tester, _icon), vendor);
       await _finish(tester, c);
     });
 
@@ -196,9 +191,7 @@ void main() {
       expect(c.phase, LaunchPhase.playing);
       expect(channel.calls, isNot(contains('reveal')));
       await tester.pump();
-      expect(whaleOf(tester).cover, _systemRect);
-      await tester.pump(const Duration(milliseconds: 640));
-      expect(whaleMs(tester), closeTo(640, 1));
+      expect(rectOf(tester, _icon), _systemRect);
       await _finish(tester, c);
     });
 
@@ -212,8 +205,9 @@ void main() {
       await handing;
       expect(c.phase, LaunchPhase.playing);
       await tester.pump();
-      // No plate to dissolve: the whale's scene has no system icon.
-      expect(whaleOf(tester).scene.icon, isNull);
+      // No motion to bring it in: the mark is simply there.
+      expect(_iconOpacity(tester), 1);
+      expect(rectOf(tester, _icon), _systemRect);
       await _finish(tester, c);
     });
 
@@ -239,32 +233,27 @@ void main() {
       return c;
     }
 
-    testWidgets('ready mid-motion: the whale plays to its end, then the layer goes', (tester) async {
+    testWidgets('ready while it shows: the layer goes at once', (tester) async {
       final c = await played(tester);
       await tester.pump(const Duration(milliseconds: 200));
       c.ready();
       await tester.pump();
-      expect(c.phase, LaunchPhase.playing);
-      expect(channel.marks, containsAllInOrder(['firstFrame', 'handedOver', 'ready']));
-      await tester.pump(Duration(milliseconds: _total - 300));
-      expect(c.phase, LaunchPhase.playing);
-      expect(whaleMs(tester), closeTo(_total - 100, 20));
-      await tester.pump(const Duration(milliseconds: 150));
       expect(c.phase, LaunchPhase.leaving);
+      expect(channel.marks, containsAllInOrder(['firstFrame', 'handedOver', 'ready']));
       // The home under it already takes taps.
       final ignore = tester.widget<IgnorePointer>(
         find.descendant(of: find.byType(LaunchOverlay), matching: find.byType(IgnorePointer)).first,
       );
       expect(ignore.ignoring, isTrue);
       await tester.pump(const Duration(milliseconds: 320));
+      await tester.pump();
       expect(c.phase, LaunchPhase.gone);
       expect(channel.calls, contains('done'));
-      await tester.pump();
-      expect(whaleCanvas, findsNothing);
+      expect(_icon, findsNothing);
       expect(find.text('home'), findsOneWidget);
     });
 
-    testWidgets('a tap leaves at once, mid-motion, and lets taps through while fading', (tester) async {
+    testWidgets('a tap leaves at once, and lets taps through while fading', (tester) async {
       final c = await played(tester);
       await tester.pump(const Duration(milliseconds: 1200));
       await tester.tap(find.byKey(LaunchOverlay.skipKey));
@@ -275,14 +264,15 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 150));
       expect(fade.opacity.value, inExclusiveRange(0, 1));
-      // The whale holds where it was while the layer fades.
-      expect(whaleMs(tester), closeTo(1200, 20));
+      // The still mark holds where it was while the layer fades.
+      expect(rectOf(tester, _icon), _systemRect);
       c.ready();
       await tester.pump(const Duration(milliseconds: 160));
+      await tester.pump();
       expect(c.phase, LaunchPhase.gone);
     });
 
-    testWidgets('its sound goes with it when it is tapped away mid-motion, and is played once', (tester) async {
+    testWidgets('its sound goes with it when it is tapped away, and is played once', (tester) async {
       const feel = MethodChannel('dsh/feel');
       final felt = <String>[];
       final messenger = tester.binding.defaultBinaryMessenger;
@@ -296,7 +286,7 @@ void main() {
       });
       Feel.debugReset(native: true);
       final c = await played(tester);
-      // Remounted mid-motion: the picture plays on, the haptic and sound don't start again.
+      // Remounted: the picture stays, the haptic and sound don't start again.
       await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: launchApp(c)));
       await tester.pump(const Duration(milliseconds: 200));
       c.skip();
@@ -306,15 +296,13 @@ void main() {
       await _finish(tester, c);
     });
 
-    testWidgets('ready, and the splash never handed over: it plays after 700 ms, then its whole round', (tester) async {
+    testWidgets('ready, and the splash never handed over: it plays after 700 ms, then goes', (tester) async {
       final c = await start(tester);
       await tester.pump(const Duration(milliseconds: 100));
       c.ready();
       await tester.pump(const Duration(milliseconds: 590));
       expect(c.phase, LaunchPhase.cover);
       await tester.pump(const Duration(milliseconds: 20));
-      expect(c.phase, LaunchPhase.playing);
-      await tester.pump(Duration(milliseconds: _total + 20));
       expect(c.phase, LaunchPhase.leaving);
       await tester.pump(const Duration(milliseconds: 320));
       await tester.pump();
@@ -322,7 +310,7 @@ void main() {
       expect(channel.calls, contains('done'));
     });
 
-    testWidgets('ready before the hand-over: the splash still fades first, then the whole motion', (tester) async {
+    testWidgets('ready before the hand-over: the splash still fades first, then it goes', (tester) async {
       final c = await start(tester);
       c.ready();
       await tester.pump();
@@ -333,11 +321,9 @@ void main() {
       await tester.pump();
       await handing;
       expect(channel.calls, contains('reveal'));
-      expect(c.phase, LaunchPhase.playing);
-      await tester.pump();
-      await tester.pump(Duration(milliseconds: _total + 20));
       expect(c.phase, LaunchPhase.leaving);
       await tester.pump(const Duration(milliseconds: 320));
+      await tester.pump();
       expect(c.phase, LaunchPhase.gone);
     });
   });
@@ -348,7 +334,6 @@ void main() {
     expect(c.phase, LaunchPhase.playing);
     await tester.pump(const Duration(milliseconds: 800));
     expect(rectOf(tester, _icon), _systemRect);
-    expect(whaleCanvas, findsNothing);
     c.ready();
     await tester.pump();
     expect(c.phase, LaunchPhase.gone);
@@ -391,7 +376,7 @@ void main() {
     expect(find.text('home', skipOffstage: false), findsOneWidget);
     await tester.pump();
     c.ready();
-    await tester.pump(Duration(milliseconds: _total + 400));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('home'), findsOneWidget);
   });

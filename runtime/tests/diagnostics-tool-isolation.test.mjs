@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createFixture, requestSystemText } from './fixtures/companion-recall-engine.mjs';
+import { createFixture, requestSystemText } from './fixtures/engine-fixture.mjs';
 
 const source = await readFile(new URL('../../app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneGuest.kt', import.meta.url), 'utf8');
 function constant(name) {

@@ -138,7 +138,7 @@ void main() {
 
     expect(find.byType(WorkshopSubmissionRow), findsNWidgets(3));
     expect(find.text('小猫'), findsNWidgets(3));
-    expect(find.text('${zh.workshopKindPet} · 1.0.0'), findsNWidgets(3));
+    expect(find.text('主题包 · 1.0.0'), findsNWidgets(3));
     final chips = tester.widgetList<StatusChip>(find.byType(StatusChip)).map((chip) => chip.label).toList();
     expect(chips, [zh.workshopMineStatusPending, zh.workshopMineStatusRejected, zh.workshopMineStatusWithdrawn]);
     // 一个投稿入口，没有第二个实心按钮。

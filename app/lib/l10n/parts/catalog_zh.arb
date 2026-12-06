@@ -23,7 +23,6 @@
   "catalogAutomationSection": "自动化",
   "catalogSchedules": "自动化任务",
   "catalogSchedulesSummary": "定时与周期任务",
-  "catalogAgentModelsSection": "Agent 与模型",
   "catalogPermission": "权限",
   "catalogPermissionSummary": "执行前是否确认",
   "catalogAgentPresets": "Agent 预设",

@@ -2,10 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>DSHCompanionAccessGroup</key>
-	<string>$(AppIdentifierPrefix)io.github.ccch1mneyyy.dshgo.companion-widget</string>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).continued.*</string>
@@ -25,7 +21,7 @@
 		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>DSH Go</string>
+	<string>DSH Go Lite</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -118,7 +114,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>DSH Go share</string>
+			<string>DSH Go Lite share</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -137,7 +133,7 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>DSH Go share</string>
+			<string>DSH Go Lite share</string>
 			<key>UTTypeIdentifier</key>
 			<string>io.github.ccch1mneyyy.dshgo.share</string>
 			<key>UTTypeTagSpecification</key>

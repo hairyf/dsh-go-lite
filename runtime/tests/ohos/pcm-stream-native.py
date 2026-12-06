@@ -85,7 +85,7 @@ report = {'exitCode': 0 if ok else 1, 'nodeSha256': sha(node), 'typescriptVersio
           'scope': 'Actual ETS backend/queue with explicit AudioRenderer/timer doubles; '
                    'strict TypeScript against documented host surface; not ArkTS/API-26/device execution',
           'notRun': ['HarmonyOS SDK ArkTS compiler', 'AudioRenderer service/device', 'real Dart paid-request preflight'],
-          'integrationStatus': 'SCOPED_NATIVE_ONLY; Dart admission is verified by the separate speech-upper gate'}
+          'integrationStatus': 'SCOPED_NATIVE_ONLY; Dart admission is verified by the separate speech gate'}
 (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report, indent=2))
 raise SystemExit(report['exitCode'])

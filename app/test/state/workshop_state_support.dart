@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 final stateOrigin = Uri.parse('https://workshop.example');
 final otherStateOrigin = Uri.parse('https://other-workshop.example');
 
-WorkshopEntry stateEntry({String kind = 'pet', String id = 'cat', String version = '2.0.0',
+WorkshopEntry stateEntry({String kind = 'theme', String id = 'cat', String version = '2.0.0',
   String minApp = '1.0.0', String author = 'Author', String zh = '小猫', String en = 'Cat',
   List<String> blocked = const []}) {
   final hash = 'a' * 64;
@@ -37,9 +37,9 @@ WorkshopCatalogSnapshot stateSnapshot({List<WorkshopEntry>? entries, bool stale 
     refreshError: refreshError, cacheIssue: cacheIssue,
   );
 
-WorkshopInstalled stateInstalled({String kind = 'pet', String id = 'cat', String version = '1.0.0',
+WorkshopInstalled stateInstalled({String kind = 'theme', String id = 'cat', String version = '1.0.0',
   String? localId, Uri? origin, String? issue}) => WorkshopInstalled(
-    localId: localId ?? (kind == 'companion' ? 'companion' : 'user:$id'), issue: issue,
+    localId: localId ?? (kind == 'theme' ? 'companion' : 'user:$id'), issue: issue,
     receipt: WorkshopReceipt(kind: kind, id: id, version: version, sha256: 'a' * 64, origin: origin ?? stateOrigin),
   );
 
@@ -90,12 +90,10 @@ class StatePackages implements WorkshopPackages {
   @override
   Future<List<WorkshopLocalEntry>> installed() async => list == null ? List.of(rows) : await list!();
   @override
-  Future<int> copyOverhead(String kind) async => 0;
-  @override
   Future<WorkshopInstalled> install(File archive, WorkshopReceipt receipt, {required bool replaceExisting}) async {
     installedCalls.add((receipt: receipt, replaceExisting: replaceExisting));
     final result = WorkshopInstalled(
-      localId: receipt.kind == 'companion' ? 'companion' : 'user:${receipt.id}', receipt: receipt);
+      localId: receipt.kind == 'theme' ? 'companion' : 'user:${receipt.id}', receipt: receipt);
     rows = [...rows.where((row) => row.localId != result.localId), result];
     return result;
   }

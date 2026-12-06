@@ -107,7 +107,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
   static Future<VoiceMode> _automatic() async => VoiceMode.auto;
   static bool _noModel() => false;
 
-  /// Optional strict offline provider for the pet foreground fallback.
+  /// Optional strict offline provider for the engine fallback.
   final String? requiredProviderId;
   final TextEditingController input;
   final VoiceBridge bridge;

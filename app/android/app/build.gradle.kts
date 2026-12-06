@@ -20,7 +20,7 @@ val hasWholeReleaseKey = listOf("storeFile", "keyAlias").all { !keyProps.getProp
     file(keyProps.getProperty("storeFile")).exists()
 
 // Side-by-side builds:
-// - `--side` (DSH_SIDE_BUILD=1): local dev/test build (.test, "DSH Go 测试").
+// - `--side` (DSH_SIDE_BUILD=1): local dev/test build (.test, "DSH Go Lite 测试").
 // - `--run`  (DSH_RUN_BUILD=1): public preview track (.run, "DSH Run", own icon tint & update feed).
 // Both install next to the released app with the same signing key.
 val sideBuild = providers.environmentVariable("DSH_SIDE_BUILD").orNull == "1"
@@ -42,14 +42,14 @@ abstract class VariantResources : DefaultTask() {
 
     @TaskAction
     fun write() {
-        val main = "android:targetPackage=\"io.github.ccch1mneyyy.dsh_app\""
+        val main = "android:targetPackage=\"io.github.hairyf.dsh_go_lite\""
         val text = sourceShortcuts.get().asFile.readText()
         check(main in text) { "shortcuts.xml no longer names the package as $main" }
         val root = outputDir.get().asFile
         val xmlDir = root.resolve("xml")
         xmlDir.mkdirs()
         xmlDir.resolve("shortcuts.xml").writeText(
-            text.replace(main, "android:targetPackage=\"io.github.ccch1mneyyy.dsh_app${suffix.get()}\""))
+            text.replace(main, "android:targetPackage=\"io.github.hairyf.dsh_go_lite${suffix.get()}\""))
         if (generateRunIconBackground.get()) {
             val drawableDir = root.resolve("drawable")
             drawableDir.mkdirs()
@@ -117,12 +117,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.ccch1mneyyy.dsh_app"
+        applicationId = "io.github.hairyf.dsh_go_lite"
         if (variantSuffix.isNotEmpty()) applicationIdSuffix = variantSuffix
         manifestPlaceholders["appLabel"] = when {
             runBuild -> "DSH Run"
-            sideBuild -> "DSH Go 测试"
-            else -> "DSH Go"
+            sideBuild -> "DSH Go Lite 测试"
+            else -> "DSH Go Lite"
         }
         // java.nio.file (symlinks while unpacking the rootfs) needs API 26.
         minSdk = 26

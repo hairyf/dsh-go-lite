@@ -47,7 +47,9 @@ void main() {
   test("the SDK's view schema lists the same names, in the same order", () {
     final schema = jsonDecode(File('../sdk/plugin-kit/schema/view.schema.json').readAsStringSync()) as Map;
     final icon = ((schema[r'$defs'] as Map)['icon'] as Map)['anyOf'] as List;
-    expect((icon.first as Map)['enum'], nativeIconNames);
+    final sdkNames = ((icon.first as Map)['enum'] as List).cast<String>();
+    // The protocol keeps the retired pet name for old manifests; the app no longer draws it.
+    expect([for (final name in sdkNames) if (name != 'pet') name], nativeIconNames);
   });
 
   test('a view takes any of them; an unknown one is a note, not an error', () {

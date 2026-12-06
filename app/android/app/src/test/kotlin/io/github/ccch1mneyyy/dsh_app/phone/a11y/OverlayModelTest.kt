@@ -7,8 +7,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
-import io.github.ccch1mneyyy.dsh_app.pet.Side
-import io.github.ccch1mneyyy.dsh_app.pet.SafeArea
 
 class OverlayModelTest {
     // The core's own formats (values-zh/i18n_strings.xml, values/i18n_strings.xml).
@@ -70,12 +68,12 @@ class OverlayModelTest {
         assertEquals(emptyList<String>(), h.before(null, 3))
     }
 
-    // ---- 头部：暂停（按住停止）和回到 DSH Go，位置不变 -------------------------------------------------
+    // ---- 头部：暂停（按住停止）和回到 DSH Go Lite，位置不变 -------------------------------------------------
 
     @Test fun pauseAndBackAreTheKeysAndNeverMove() {
         val running = CapsuleMetrics.slots(stopped = false)
         assertEquals(listOf(Slot.MARK, Slot.LINE, Slot.PAUSE, Slot.BACK), running)
-        // 回到 DSH Go at the right end, 暂停 (held a second: 停止) beside it, the same in the capsule and the card.
+        // 回到 DSH Go Lite at the right end, 暂停 (held a second: 停止) beside it, the same in the capsule and the card.
         assertEquals(Slot.BACK, running.last())
         // Once stopped there is nothing left to pause or go back from here.
         assertEquals(listOf(Slot.MARK, Slot.LINE), CapsuleMetrics.slots(stopped = true))

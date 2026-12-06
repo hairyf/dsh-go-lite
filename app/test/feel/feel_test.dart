@@ -131,19 +131,15 @@ void main() {
     Feel.debugTimedBeats = true;
     unawaited(Feel.launch());
     await tester.pump(const Duration(milliseconds: 2400));
-    // Into the water, out of it, the landing, the bead; the swells are nothing Flutter's own can play.
-    expect(flutter, [
-      'HapticFeedbackType.selectionClick',
-      'HapticFeedbackType.lightImpact',
-      'HapticFeedbackType.mediumImpact',
-      'HapticFeedbackType.selectionClick',
-    ]);
+    // The launch is one soft beat as the mark settles in; nothing else follows.
+    expect(flutter, ['HapticFeedbackType.selectionClick']);
     flutter.clear();
     unawaited(Feel.launch());
     await tester.pump(const Duration(milliseconds: 100));
+    expect(flutter, ['HapticFeedbackType.selectionClick']);
     Feel.hush(Cue.launch);
     await tester.pump(const Duration(milliseconds: 2400));
-    expect(flutter, isEmpty);
+    expect(flutter, ['HapticFeedbackType.selectionClick']);
   });
 
   group('HarmonyOS pending haptics', () {
@@ -171,11 +167,14 @@ void main() {
       testWidgets('a hidden launch leaves no pending beats (resume early: $resumeEarly)', (tester) async {
         await Feel.launch();
         await tester.pump(const Duration(milliseconds: 100));
+        // The one beat has already landed; hiding must not leave another to come.
+        expect(flutter, ['HapticFeedbackType.selectionClick']);
         hide();
         if (resumeEarly) resume();
         await tester.pump(const Duration(milliseconds: 2400));
         if (!resumeEarly) resume();
-        expect(flutter, isEmpty);
+        expect(flutter, ['HapticFeedbackType.selectionClick']);
+        flutter.clear();
         Feel.tap();
         await tester.pump();
         expect(flutter, ['HapticFeedbackType.lightImpact']);

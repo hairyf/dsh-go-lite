@@ -23,9 +23,9 @@ const { z } = require('zod');
 const { AgentModel, modelSelectionProjectionDefinition } = await import(pathToFileURL(join(deps, 'node_modules/@deepseek-ai/dsh-agent/lib/index.js')));
 const { ToolActivationError } = await import(pathToFileURL(join(deps, 'node_modules/@deepseek-ai/dsh-tools/lib/index.js')));
 const sessionApi = await import(pathToFileURL(join(deps, 'node_modules/@deepseek-ai/dsh-session/lib/index.js')));
-// The companion recall gates (runtime/patches/*-companion-recall-gates.diff)
-// add an import of dshGoRecall to the agent loop; the extracted classes need it
-// in scope. With no recall module registered its gates let everything through.
+// Older candidates built with the recall-gates patch import dshGoRecall into the
+// agent loop; the extracted classes then need it in scope. Current candidates do
+// not, so only resolve it when the extracted source references it.
 // From the dependency tree, else from the patched candidate itself (a separate
 // deps prefix may be an older, unpatched install).
 async function recallBinding() {
@@ -42,7 +42,7 @@ async function recallBinding() {
   }
   throw Error('no patched @deepseek-ai/dsh-llm with dshGoRecall in the deps prefix or beside the candidate');
 }
-const dshGoRecall = await recallBinding();
+const dshGoRecall = /\bdshGoRecall\b/.test(source) ? await recallBinding() : undefined;
 
 function region(name) {
   const start = source.indexOf(`//#region lib/types/${name}.js`);

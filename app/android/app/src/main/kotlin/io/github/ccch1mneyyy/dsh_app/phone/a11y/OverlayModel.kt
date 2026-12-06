@@ -1,10 +1,5 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import io.github.ccch1mneyyy.dsh_app.pet.Dock
-import io.github.ccch1mneyyy.dsh_app.pet.EdgeSnap
-import io.github.ccch1mneyyy.dsh_app.pet.SafeArea
-import io.github.ccch1mneyyy.dsh_app.pet.Side
-import io.github.ccch1mneyyy.dsh_app.pet.WindowPos
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -98,7 +93,7 @@ internal class StepHistory(private val capacity: Int = CAPACITY) {
 
 /**
  * The header's keys, left to right: the same in the capsule and the card. 暂停 (held a second:
- * 停止) and 回到 DSH Go at the right end.
+ * 停止) and 回到 DSH Go Lite at the right end.
  */
 internal enum class Slot { MARK, LINE, PAUSE, BACK }
 

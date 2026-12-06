@@ -60,7 +60,11 @@ class _WorkshopBrowseSliverState extends ConsumerState<WorkshopBrowseSliver> {
     final l10n = context.l10n;
     final state = ref.watch(workshopCatalogProvider);
     final controller = ref.read(workshopCatalogProvider.notifier);
-    final items = state.visibleItems;
+    // This build has no pet or companion installer: those releases are not
+    // offered, while future kinds keep their unsupported-kind row.
+    final items = state.visibleItems
+        .where((item) => !const {'pet', 'companion'}.contains(item.entry.metadata.kind))
+        .toList();
     final snapshot = state.snapshot;
     final filtering = state.query.trim().isNotEmpty || state.kind != WorkshopKindFilter.all;
 
@@ -112,8 +116,6 @@ class _WorkshopBrowseSliverState extends ConsumerState<WorkshopBrowseSliver> {
               children: [
                 for (final (kind, label) in [
                   (WorkshopKindFilter.all, l10n.workshopKindAll),
-                  (WorkshopKindFilter.pet, l10n.workshopKindPet),
-                  (WorkshopKindFilter.companion, l10n.workshopKindCompanion),
                   (WorkshopKindFilter.theme, AppLocale.isEnglish ? 'Themes' : '主题包'),
                 ])
                   Padding(

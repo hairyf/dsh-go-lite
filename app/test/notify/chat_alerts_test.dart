@@ -25,6 +25,7 @@ void main() {
     bool Function(String)? skipApproval,
   }) {
     tracker = HostAlertTracker(
+      fakeHostConnection(),
       host: HostRef.local,
       source: source,
       onAlert: out.alerts.add,
@@ -175,7 +176,6 @@ void main() {
       final alert = out.alerts.single;
       const prefix = '成 sk-12345•••••• ';
       expect(alert.text, '已完成 · $prefix${'🙂' * 103}…');
-      expect(alert.reply, '$prefix${'🙂' * 183}…');
     });
 
     test('stopped and failed turns have their own words', () async {

@@ -12,7 +12,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
+import '../../../packages/dsh_client/test/support/fake_dsh.dart';
 
 class _Client extends DshClient {
   _Client(this.source) : super.withCarrier(source.carrier);
@@ -63,9 +63,24 @@ void main() {
   // The binding answers every HttpClient request with 400; the companion host below is real.
   HttpOverrides.global = null;
   test('keeps only current local work, never restoring a finished turn from a late snapshot', () async {
-    final host = await CompanionSignalTestHost.start();
+    final host = await FakeDsh.start();
     addTearDown(host.close);
-    final client = _Client(await host.connect());
+    final connection = DshConnection(host.baseUri);
+    await connection.login(FakeDsh.token);
+    final real = DshClient.withCarrier(DshHttpCarrier(connection));
+    await real.mux.ready();
+    final client = _Client(real);
+    Future<void> proof({String session = 'task', bool running = true}) async {
+      final receipt = client.mux.hostEventReceipts.firstWhere(
+        (r) => r.event is SessionStatusEvent && (r.event as SessionStatusEvent).sessionId == session,
+      );
+      host.sockets.last.event({
+        'type': 'emit',
+        'event': 'api-session/status',
+        'args': [session, running],
+      });
+      await receipt;
+    }
     final bridge = _Bridge();
     final container = ProviderContainer(
       overrides: [
@@ -85,28 +100,28 @@ void main() {
     await container.pump();
     expect(client.snapshots, hasLength(1));
 
-    await host.proof(client, session: 'first', running: true);
-    await host.proof(client, session: 'second', running: true);
-    await host.proof(client, session: 'first');
+    await proof(session: 'first', running: true);
+    await proof(session: 'second', running: true);
+    await proof(session: 'first', running: false);
     expect(bridge.signals, [true]);
-    await host.proof(client, session: 'second');
+    await proof(session: 'second', running: false);
     expect(bridge.signals, [true, false]);
     client.snapshots[0].complete(_running('first'));
     await container.pump();
     expect(bridge.signals, [true, false]);
 
-    await host.proof(client, running: true);
+    await proof();
     final selected = container.read(activeHostProvider.notifier);
     selected.select(const HostRef.ssh('remote'));
     await container.pump();
     expect(bridge.signals, [true, false, true, false]);
-    await host.proof(client, running: true);
+    await proof();
     expect(bridge.signals, [true, false, true, false]);
 
     selected.select(HostRef.local);
     await container.pump();
     expect(client.snapshots, hasLength(2));
-    await host.proof(client, running: true);
+    await proof();
     await client.mux.close();
     client.snapshots[1].complete(_running('task'));
     await container.pump();

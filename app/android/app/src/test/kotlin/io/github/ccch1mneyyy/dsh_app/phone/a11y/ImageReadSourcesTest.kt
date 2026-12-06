@@ -125,7 +125,7 @@ class ImageReadSourcesTest {
         val pixels = byteArrayOf(1)
         fun exported(localText: LocalOcrResult, capturedEpoch: Long? = 7L,
                      currentEpoch: Long? = 7L): ScreenSnapshot {
-            val bytes = companionScreenImage(pixels, "example.a", localText, capturedEpoch, currentEpoch)
+            val bytes = qualifiedScreenImage(pixels, "example.a", localText, capturedEpoch, currentEpoch)
             val candidate = shot(1, bytes = bytes)
             return gate.filterScreen(ScreenSnapshot("image", formatted.text, "A", "example.a",
                 image = candidate.bytes, imageMime = candidate.mime, readPackages = setOf("example.a"),

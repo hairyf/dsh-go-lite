@@ -9,7 +9,6 @@
 library;
 
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dsh_app/state/workshop_account_state.dart';
@@ -26,7 +25,6 @@ import 'package:dsh_app/state/workshop_report_state.dart';
 import 'package:dsh_app/state/workshop_submissions_state.dart';
 import 'package:dsh_app/workshop/workshop_client.dart';
 import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_preview.dart';
 import 'package:dsh_app/workshop/workshop_receipt.dart';
 import 'package:dsh_app/workshop/workshop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,7 +83,7 @@ WorkshopPublicationInput workshopSampleInput({
     tags: tags, rightsConfirmed: rights);
 }
 
-WorkshopEntry workshopSampleEntry({String kind = 'pet', String id = 'moon-cat',
+WorkshopEntry workshopSampleEntry({String kind = 'theme', String id = 'moon-cat',
   String version = '2.0.0', String minApp = '1.0.0',
   WorkshopSampleText text = WorkshopSampleText.shortChinese,
   List<String> blocked = const [], String? hash}) {
@@ -96,9 +94,9 @@ WorkshopEntry workshopSampleEntry({String kind = 'pet', String id = 'moon-cat',
     'blockedVersions': blocked});
 }
 
-WorkshopInstalled workshopSampleInstalled({String kind = 'pet', String id = 'moon-cat',
+WorkshopInstalled workshopSampleInstalled({String kind = 'theme', String id = 'moon-cat',
   String version = '2.0.0', Uri? origin, String? issue, String? hash}) => WorkshopInstalled(
-    localId: kind == 'companion' ? 'companion' : 'user-$id', issue: issue,
+    localId: kind == 'theme' ? 'companion' : 'user-$id', issue: issue,
     receipt: WorkshopReceipt(kind: kind, id: id, version: version,
       sha256: hash ?? 'a' * 64, origin: origin ?? stateOrigin));
 

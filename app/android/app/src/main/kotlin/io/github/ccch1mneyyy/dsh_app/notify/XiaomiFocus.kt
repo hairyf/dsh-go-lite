@@ -38,7 +38,7 @@ object XiaomiFocus {
     @Volatile private var checked: Pair<Long, Boolean>? = null
 
     /**
-     * The template for [c]: the pet (or the app icon) and the chip's word in the island, the title
+     * The template for [c]: the app icon (or DSH's own) and the chip's word in the island, the title
      * and the line in the card. Long titles and lines are cut to stay within [PARAM_MAX_BYTES].
      */
     fun param(c: LiveContent): String {

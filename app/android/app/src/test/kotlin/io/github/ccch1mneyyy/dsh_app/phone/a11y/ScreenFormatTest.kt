@@ -11,23 +11,23 @@ class ScreenFormatTest {
             listOf(UiWindow(1, WindowKind.APP, "example.app", null, bounds, UiNode(bounds = bounds, children = nodes.toList())))))
     }
 
-    private fun companionInput(vararg nodes: UiNode, budget: Int = 3000): ScreenInput {
+    private fun sampledInput(vararg nodes: UiNode, budget: Int = 3000): ScreenInput {
         val bounds = Box(0, 0, 400, 800)
         return ScreenInput("s1", "Example", "example.app", 400, 800, false,
             listOf(UiWindow(1, WindowKind.APP, "example.app", null, bounds,
                 UiNode(bounds = bounds, children = nodes.toList()))), charBudget = budget)
     }
 
-    private fun companion(input: ScreenInput): FormattedScreen {
+    private fun sampled(input: ScreenInput): FormattedScreen {
         // On the original formatter, fail on the visible 60-character result,
         // not on an unavailable entry point. Invocation failures still fail.
-        val method = try { ScreenFormat::class.java.getMethod("formatCompanion", ScreenInput::class.java) }
+        val method = try { ScreenFormat::class.java.getMethod("formatSampled", ScreenInput::class.java) }
             catch (_: NoSuchMethodException) { null }
         return if (method == null) ScreenFormat.format(input)
             else method.invoke(ScreenFormat, input) as FormattedScreen
     }
 
-    @Test fun companionRecallsIndividualChildrenOfOneClickableRow() {
+    @Test fun sampledRecallsIndividualChildrenOfOneClickableRow() {
         val bounds = Box(0, 100, 300, 150)
         val title = "灯塔 · 第八集"
         val author = "阿舟"
@@ -36,16 +36,16 @@ class ScreenFormatTest {
             UiNode(desc = author, bounds = bounds),
             UiNode(text = author, bounds = bounds),
         ))
-        val input = companionInput(row)
+        val input = sampledInput(row)
         val phone = ScreenFormat.format(input)
-        val screen = companion(input)
+        val screen = sampled(input)
         val label = "$title · $author"
         assertEquals(label, phone.elements.single().label)
         assertEquals(phone.elements.single().fingerprint, screen.elements.single().fingerprint)
-        assertEquals(listOf(label, title, author), screen.companionElementTexts)
+        assertEquals(listOf(label, title, author), screen.sampledElementTexts)
     }
 
-    @Test fun companionKeepsTheChildrenOfAnAbsorbedCheckbox() {
+    @Test fun sampledKeepsTheChildrenOfAnAbsorbedCheckbox() {
         val bounds = Box(0, 100, 300, 150)
         val title = "灯塔 · 第八集"
         val author = "阿舟"
@@ -55,26 +55,26 @@ class ScreenFormatTest {
         for (prefix in listOf(null, "收藏")) {
             val row = UiNode(clickable = true, bounds = bounds, children =
                 listOfNotNull(prefix?.let { UiNode(text = it, bounds = bounds) }, check))
-            val input = companionInput(row)
+            val input = sampledInput(row)
             val label = listOfNotNull(prefix, title, author).joinToString(" · ")
             assertEquals(label, ScreenFormat.format(input).elements.single().label)
-            assertEquals(listOfNotNull(label, prefix, title, author), companion(input).companionElementTexts)
+            assertEquals(listOfNotNull(label, prefix, title, author), sampled(input).sampledElementTexts)
         }
     }
 
-    @Test fun companionOnlyRecallsComponentsPublishedWithinTheRowAndPageBudgets() {
+    @Test fun sampledOnlyRecallsComponentsPublishedWithinTheRowAndPageBudgets() {
         val bounds = Box(0, 100, 300, 150)
         fun row(vararg labels: String, own: String? = null) = UiNode(text = own, clickable = true,
             bounds = bounds, children = labels.map { UiNode(text = it, bounds = bounds) })
-        val input = companionInput(
+        val input = sampledInput(
             row("可见作者", "甲".repeat(220), "截断后的作者"),
             row("未展示的孩子", own = "父标签"),
             *Array(12) { row("乙".repeat(70), "中间行作者$it") },
             budget = 600,
         )
-        val screen = companion(input)
+        val screen = sampled(input)
         assertTrue(screen.hidden > 0)
-        val terms = screen.companionElementTexts
+        val terms = screen.sampledElementTexts
         assertTrue(terms.contains("可见作者"))
         assertTrue(terms.contains("父标签"))
         assertFalse(terms.contains("未展示的孩子"))
@@ -86,13 +86,13 @@ class ScreenFormatTest {
         }
     }
 
-    @Test fun companionKeepsLongChatAndPostTextWithoutChangingPhoneLabels() {
+    @Test fun sampledKeepsLongChatAndPostTextWithoutChangingPhoneLabels() {
         for (length in listOf(180, 199, 200)) {
             val raw = "甲".repeat(length - 6) + "饼干灯塔再见"
-            val input = companionInput(UiNode(className = "android.widget.TextView", text = raw,
+            val input = sampledInput(UiNode(className = "android.widget.TextView", text = raw,
                 bounds = Box(0, 100, 300, 150)))
             val phone = ScreenFormat.format(input)
-            val screen = companion(input)
+            val screen = sampled(input)
             assertEquals(raw, screen.elements.single().label)
             assertTrue(screen.text, screen.text.contains(raw))
             assertEquals(raw, screen.elements.single().fullText)
@@ -101,7 +101,7 @@ class ScreenFormatTest {
         }
     }
 
-    @Test fun companionCapsAtTwoHundredWithoutSplittingUnicodeOrEscapingTheOriginalTwice() {
+    @Test fun sampledCapsAtTwoHundredWithoutSplittingUnicodeOrEscapingTheOriginalTwice() {
         val emoji = "\uD83D\uDE00"
         val cases = listOf(
             "甲".repeat(201) to ("甲".repeat(199) + "…"),
@@ -111,9 +111,9 @@ class ScreenFormatTest {
             ("草稿 \"A\" \\ " + "甲".repeat(150)) to ("草稿 \"A\" \\ " + "甲".repeat(150)),
         )
         for ((raw, expected) in cases) {
-            val input = companionInput(UiNode(className = "android.widget.Button", text = raw, clickable = true,
+            val input = sampledInput(UiNode(className = "android.widget.Button", text = raw, clickable = true,
                 bounds = Box(0, 100, 300, 150)))
-            val screen = companion(input)
+            val screen = sampled(input)
             val received = Json.parse(String(Json.write(screen.text).toByteArray(Charsets.UTF_8),
                 Charsets.UTF_8)) as String
             assertEquals(expected, screen.elements.single().label)
@@ -126,10 +126,10 @@ class ScreenFormatTest {
         }
     }
 
-    @Test fun companionReadsLongInputNamesAndValuesThroughTheSameMasking() {
+    @Test fun sampledReadsLongInputNamesAndValuesThroughTheSameMasking() {
         val label = "草稿" + "甲".repeat(178)
         val value = "乙".repeat(190)
-        val input = companionInput(
+        val input = sampledInput(
             UiNode(className = "android.widget.EditText", desc = label, text = value, editable = true,
                 bounds = Box(0, 100, 300, 150)),
             UiNode(className = "android.widget.EditText", hint = "密码", text = "never-visible-password",
@@ -137,7 +137,7 @@ class ScreenFormatTest {
             UiNode(className = "android.widget.EditText", hint = "验证码", text = "123456",
                 editable = true, bounds = Box(0, 300, 300, 350)),
         )
-        val screen = companion(input)
+        val screen = sampled(input)
         assertEquals(label, screen.elements.first().label)
         assertEquals(value, screen.elements.first().value)
         assertTrue(screen.text, screen.text.contains("$label = ${Json.write(value)}"))
@@ -149,17 +149,17 @@ class ScreenFormatTest {
         assertFalse(phone.text.contains(value))
     }
 
-    @Test fun companionUsesItsLongEncodedRowsForThePageBudgetWithoutToolAdvice() {
+    @Test fun sampledUsesItsLongEncodedRowsForThePageBudgetWithoutToolAdvice() {
         val nodes = (0..19).map { index ->
             UiNode(className = "android.widget.Button", text = "x\\\"".repeat(60) + index, clickable = true,
                 bounds = Box(0, 10 + index * 24, 300, 30 + index * 24))
         }
-        val input = companionInput(*nodes.toTypedArray(), budget = 600)
+        val input = sampledInput(*nodes.toTypedArray(), budget = 600)
         val before = ScreenFormat.format(input)
-        val screen = companion(input)
+        val screen = sampled(input)
         val after = ScreenFormat.format(input)
         assertTrue(screen.hidden > 0)
-        assertTrue("Encoded companion text fits its existing page budget: ${screen.text.length}",
+        assertTrue("Encoded sampled text fits its existing page budget: ${screen.text.length}",
             screen.text.length <= 600)
         assertTrue(screen.elements.isNotEmpty())
         assertEquals(nodes.first().text, screen.elements.first().label)
@@ -173,10 +173,10 @@ class ScreenFormatTest {
         assertTrue(after.elements.all { it.label.length <= 60 })
     }
 
-    @Test fun companionDropsGeneratedPoorTreeAdviceButKeepsThoseWordsInPageText() {
+    @Test fun sampledDropsGeneratedPoorTreeAdviceButKeepsThoseWordsInPageText() {
         val raw = "这条帖子讨论 collect 和 scroll 的区别。"
-        val input = companionInput(UiNode(text = raw, bounds = Box(0, 100, 300, 150)))
-        val screen = companion(input)
+        val input = sampledInput(UiNode(text = raw, bounds = Box(0, 100, 300, 150)))
+        val screen = sampled(input)
         assertTrue(screen.poorTree)
         assertEquals(1, screen.textNodes)
         assertTrue(screen.text.contains(raw))

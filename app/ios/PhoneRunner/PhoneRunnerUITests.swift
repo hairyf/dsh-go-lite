@@ -382,7 +382,7 @@ final class PhoneTools {
     if active.isEmpty { candidates += allApps().compactMap { $0["id"] } }
     var seen = Set<String>()
     var foreground: [Application] = []
-    // A PiP owner can be reported foreground alongside the app underneath.
+    // A background owner can be reported foreground alongside the app underneath.
     // Its video is a control overlay, never this task's target application.
     for identifier in candidates where identifier != Self.springBoard
       && identifier != context.controllerBundleID

@@ -8,8 +8,8 @@ import UserNotifications
 // The app's own platform channels on iOS. The Android side of each is under
 // android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/. A channel nobody
 // registers reaches Dart as MissingPluginException, which already means "not on
-// this platform": `dsh/runtime` (no local engine), `dsh/update`, `dsh/phone`,
-// `dsh/pet_overlay` and the rest stay that way until there is something to say.
+// this platform": `dsh/runtime` (no local engine), `dsh/update`, `dsh/phone`
+// and the rest stay that way until there is something to say.
 
 final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   private static var instance: DshPlugin?
@@ -41,7 +41,6 @@ final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
       NotifyChannel(messenger: messenger),
       VoiceChannel(messenger: messenger),
       IOSSpeechChannel(messenger: messenger),
-      IOSCompanionWidget(messenger: messenger),
       LauncherIconChannel(messenger: messenger),
       PerformanceChannel(messenger: messenger),
       FeelChannel(messenger: messenger),
@@ -101,8 +100,6 @@ final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   private func open(_ url: URL) {
     if url == ShareInbox.wakeUp {
       shares.drain()
-    } else if let tap = IOSLiveActivity.tap(url) {
-      NotifyTaps.shared.deliver(tap)
     } else {
       links.open(url)
     }
@@ -562,7 +559,7 @@ private final class FilesChannel: NSObject, QLPreviewControllerDataSource {
         let wanted = name?.isEmpty == false ? name! : URL(fileURLWithPath: path).lastPathComponent
         let target = Self.free(in: documents, name: (wanted as NSString).lastPathComponent)
         try manager.copyItem(at: URL(fileURLWithPath: path), to: target)
-        onMain { result("DSH Go/\(target.lastPathComponent)") }
+        onMain { result("DSH Go Lite/\(target.lastPathComponent)") }
       } catch {
         onMain { result(FlutterError(code: "failed", message: error.localizedDescription, details: nil)) }
       }
@@ -742,8 +739,7 @@ private final class MediaChannel {
 /// turn ended then takes a push from the host.
 ///
 /// Approving from a notification isn't offered: the person opens the conversation and
-/// approves there, against what the host says now. The live activity (`live`) is
-/// IOSLiveActivity's.
+/// approves there, against what the host says now.
 private final class NotifyChannel {
   private let channel: FlutterMethodChannel
   private let actions: SilentEvents
@@ -757,7 +753,6 @@ private final class NotifyChannel {
     channel.setMethodCallHandler { call, result in
       Self.handle(call, result: result)
     }
-    IOSLiveActivity.shared.channel = channel
   }
 
   private static func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -787,13 +782,7 @@ private final class NotifyChannel {
       center.removeAllPendingNotificationRequests()
       result(nil)
     case "openSettings": openNotificationSettings(center, result: result)
-    // The 实时活动 switch is on the app's own page in Settings, not under notifications.
-    case "openLiveSettings": openAppSettings(UIApplication.openSettingsURLString, result: result)
-    case "live":
-      IOSLiveActivity.shared.live(args)
-      result(nil)
     case "actionResult": result(nil)
-    case "liveStatus": result(IOSLiveActivity.shared.status())
     default: result(FlutterMethodNotImplemented)
     }
   }

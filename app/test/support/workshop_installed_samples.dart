@@ -34,7 +34,7 @@ Future<WorkshopInstalledListState> installedRemoteWithdrawn() {
 }
 
 Future<WorkshopInstalledListState> installedCompanionDisabled() => _installedRows([
-  workshopSampleInstalled(kind: 'companion', id: 'cloud-traveller'),
+  workshopSampleInstalled(kind: 'theme', id: 'cloud-traveller'),
 ], catalog: _sampleCatalog(entries: [], companion: false));
 
 Future<WorkshopInstalledListState> installedOtherOrigin() => _installedRows([

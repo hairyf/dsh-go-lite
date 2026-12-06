@@ -26,8 +26,8 @@
 本补丁不排除 PiP 区域，继续完整像素比对。Apple 的 sample-buffer delegate
 [`pictureInPictureController(_:didTransitionToRenderSize:)`](https://developer.apple.com/documentation/avkit/avpictureinpicturesamplebufferplaybackdelegate/pictureinpicturecontroller(_:didtransitiontorendersize:))
 报告的是内容渲染像素尺寸；其参数没有全屏坐标原点。尺寸本身不能确定一个
-全屏矩形的位置。当前 `PetOverlayPictureInPicture.sourceView` 是 App 内的
-内容源，App 内 frame 也不能被当成系统浮窗在其他 App 上的矩形。
+全屏矩形的位置。当前 PiP 内容源是 App 内的视图，App 内 frame 也不能被当成
+系统浮窗在其他 App 上的矩形。
 
 作为相关但不同的 video-call API，Apple 的
 [`activeVideoCallSourceView`](https://developer.apple.com/documentation/avkit/avpictureinpicturecontroller/contentsource-swift.class/activevideocallsourceview)

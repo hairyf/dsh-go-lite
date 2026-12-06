@@ -1,5 +1,5 @@
-// 投稿: send one of your own pixel pets, or the companion you have now, to
-// the workshop for review (docs/design/workshop-app.md「投稿与凭据」).
+// 投稿: send one of your own themes to the workshop for review
+// (docs/design/workshop-app.md「投稿与凭据」).
 //
 // A form page (docs/design/page-design.md §1 D) that is a different step
 // depending on what the state layer says, in this order:
@@ -222,9 +222,6 @@ class _WorkshopPublishPageState extends ConsumerState<WorkshopPublishPage> {
       return;
     }
     final takesPreview = workshopTakesPreview(ref.read(workshopAccessProvider), source.kind);
-    if (source.kind == 'pet' && takesPreview) {
-      workshopPublishSetPreview(context, ref, const WorkshopPreviewInput.petIdle());
-    }
     setState(() {
       _seed = _carry?.kind == source.kind ? _carry!.input : null;
       _carry = null;
@@ -241,15 +238,10 @@ class _WorkshopPublishPageState extends ConsumerState<WorkshopPublishPage> {
     final publish = ref.read(workshopPublishProvider);
     final source = publish.source;
     WorkshopCover? cover;
-    if (bytes != null && source?.kind == 'pet') {
-      // The Worker derives the actual upload from the pack, not this thumbnail.
-      cover = (input: const WorkshopPreviewInput.petIdle(), bytes: bytes);
-    } else if (bytes != null && source != null && source.preview == null && !publish.working &&
+    if (bytes != null && source != null && source.preview == null && !publish.working &&
         workshopTakesPreview(ref.read(workshopAccessProvider), source.kind)) {
       try {
-        final input = source.kind == 'theme'
-            ? WorkshopPreviewInput.themePng(bytes)
-            : WorkshopPreviewInput.companionPng(bytes);
+        final input = WorkshopPreviewInput.themePng(bytes);
         if (ref.read(workshopPublishProvider.notifier).setPreview(input)) cover = (input: input, bytes: bytes);
       } on WorkshopException {
         // A generated image can fail the same checks as a picked cover.

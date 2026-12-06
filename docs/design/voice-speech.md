@@ -1,5 +1,7 @@
 # 朗读、语音输入与语音通话
 
+> Lite 版状态：回复朗读、语音通话、伙伴与酒馆相关的声音能力已移除；语音输入与语音模型保留。以下为上游历史设计。
+
 2026-11-13 DeepSeek 开放平台发布了语音接口（[语音合成](https://api-docs.deepseek.com/zh-cn/guides/tts)、[语音识别](https://api-docs.deepseek.com/zh-cn/guides/asr)，参考实现 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) 的 `src/services/speech/`）。这份设计把它接进 dsh-go：默认用用户登录的 DeepSeek 账号付费，免配置；每个地方都能换成别的渠道。
 
 ## 1. DeepSeek 给了什么

@@ -32,6 +32,7 @@ void main() {
     source = _DeferredSource()..sessions = [session('s1', running: true)];
     alerts = [];
     tracker = HostAlertTracker(
+      fakeHostConnection(),
       host: HostRef.local,
       source: source,
       onAlert: alerts.add,
@@ -135,9 +136,9 @@ void main() {
     source.pendingTurns.single.completeError(const DshTransportException('link interrupted'));
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(source.pendingTurns, hasLength(2));
-    source.pendingTurns.last.complete(outcome(8, 'completed'));
+    source.pendingTurns.last.complete(outcome(8, 'completed', reply: 'r8'));
     await settle();
-    expect(alerts.single.endSeq, 8);
+    expect(alerts.single.text, contains('r8'));
     source.sessions = [session('s1')];
     source.emit(const HostReadyEvent('next-generation', '/root'));
     await settle();
@@ -160,9 +161,9 @@ void main() {
     source.emit(const HostReadyEvent('next-generation', '/root'));
     await settle();
     expect(source.pendingTurns, hasLength(3));
-    source.pendingTurns.last.complete(outcome(8, 'completed'));
+    source.pendingTurns.last.complete(outcome(8, 'completed', reply: 'r8'));
     await settle();
-    expect(alerts.single.endSeq, 8);
+    expect(alerts.single.text, contains('r8'));
   });
 
   for (final error in [
@@ -217,9 +218,9 @@ void main() {
       expect(source.pendingTurns, hasLength(invalidation == 'ready' ? 2 : 1));
       expect(alerts, isEmpty);
       if (invalidation == 'ready') {
-        source.pendingTurns.last.complete(outcome(8, 'completed'));
+        source.pendingTurns.last.complete(outcome(8, 'completed', reply: 'r8'));
         await settle();
-        expect(alerts.single.endSeq, 8);
+        expect(alerts.single.text, contains('r8'));
       }
     });
   }
@@ -238,9 +239,9 @@ void main() {
     source.pendingTurns[1].complete(outcome(8, 'completed'));
     await settle();
     expect(alerts, isEmpty);
-    source.pendingTurns.last.complete(outcome(18, 'completed'));
+    source.pendingTurns.last.complete(outcome(18, 'completed', reply: 'r18'));
     await settle();
-    expect(alerts.single.endSeq, 18);
+    expect(alerts.single.text, contains('r18'));
   });
 
   test('a timed-out tail cannot alert later than its successful retry', () async {
@@ -251,9 +252,9 @@ void main() {
     source.pendingTurns.first.complete(outcome(7, 'aborted'));
     await settle();
     expect(alerts, isEmpty);
-    source.pendingTurns.last.complete(outcome(8, 'completed'));
+    source.pendingTurns.last.complete(outcome(8, 'completed', reply: 'r8'));
     await settle();
-    expect(alerts.single.endSeq, 8);
+    expect(alerts.single.text, contains('r8'));
     expect(alerts.single.kind, AlertKind.done);
   });
 

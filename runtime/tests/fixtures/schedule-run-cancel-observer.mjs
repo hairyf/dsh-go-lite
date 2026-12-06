@@ -3,7 +3,7 @@ import timers from 'node:timers/promises';
 import {syncBuiltinESMExports} from 'node:module';
 let lockRetries=0;
 const originalDelay=timers.setTimeout;
-// Test clock: only the companion's 20 ms lock retry. Real locks and other timers remain intact.
+// Test clock: only the deletion module's 20 ms lock retry. Real locks and other timers remain intact.
 timers.setTimeout=function(ms,...args){if(ms===20 && new Error().stack.includes('/dsh-go-deletion.mjs:')){lockRetries++;return Promise.resolve(args[0]);}return originalDelay.call(this,ms,...args);};
 syncBuiltinESMExports();
 export const name='schedule-run-cancel-probe';

@@ -47,6 +47,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../state/sessions_state.dart' show currentSessionProvider;
 import '../ui/share_hosted/hosted_link_host.dart' show registerHostedLinks;
@@ -58,6 +59,11 @@ import 'share_consumption.dart';
 
 /// Scheme of the app's own links.
 const appLinkScheme = 'dshgo';
+
+/// Opens a page in the browser; false when none would (tests record it).
+final externalLinkOpenerProvider = Provider<Future<bool> Function(Uri)>(
+  (ref) => (uri) => launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false),
+);
 
 /// The native bridge: a broadcast stream of incoming links.
 class AppLinks {

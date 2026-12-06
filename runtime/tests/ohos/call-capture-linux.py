@@ -32,9 +32,9 @@ def main():
     if not version.startswith('5.9.'):
         raise ValueError('TypeScript 5.9.x is required')
     tests = ['call-capture.test.mjs', 'call-control.test.mjs', 'voice-pcm-tap.test.mjs',
-             'speech-call-channel.test.mjs', 'voice-channel.test.mjs', 'call-route.test.mjs', 'call-start-mute.test.mjs', 'call-start-pause.test.mjs']
+             'speech-call-channel.test.mjs', 'voice-channel.test.mjs', 'call-start-mute.test.mjs', 'call-start-pause.test.mjs']
     drivers = [repo / 'runtime/tests/ohos' / name for name in
-               tests + ['call-capture-fixture.mjs', 'call-route-fixture.mjs', 'voice-fixture.mjs', 'call-capture-linux.py']]
+               tests + ['call-capture-fixture.mjs', 'voice-fixture.mjs', 'call-capture-linux.py']]
     plugins = repo / 'app/ohos/entry/src/main/ets/plugins'
     products = list(plugins.glob('*Voice*.ets')) + [plugins / (name + '.ets') for name in
                ['CallEnergyGate', 'OhosCallCapture', 'OhosSpeechCall', 'OhosSpeechCallBackground', 'OhosCallRoute', 'SpeechPlugin',

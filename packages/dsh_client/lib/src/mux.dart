@@ -33,13 +33,17 @@ import 'dart:math';
 
 import 'carrier.dart';
 import 'connection.dart';
-import 'companion_signals.dart';
 import 'errors.dart';
 import 'json.dart';
 import 'models.dart';
 
 const String remoteMuxPath = '/api/remote.mux';
 const String hostEventsEndpoint = r'$events';
+
+/// The one process-local monotonic clock used by transport receipts. Consumers
+/// with another clock use receipt age, never the remote or UTC timestamp.
+final _monotonic = Stopwatch()..start();
+int _receiptMonotonicMs() => _monotonic.elapsedMilliseconds;
 
 /// One established connection generation (a socket whose `$events` stream
 /// delivered `ready`).
@@ -59,12 +63,12 @@ class MuxGeneration {
 final class MuxEventProvenance {
   MuxEventProvenance._(this.mux, this.generation)
     : observedAt = DateTime.now().toUtc(),
-      receivedMonotonicMs = companionMonotonicMs();
+      receivedMonotonicMs = _receiptMonotonicMs();
   final DshMux mux;
   final MuxGeneration generation;
   final DateTime observedAt;
   final int receivedMonotonicMs;
-  int get ageMs => companionMonotonicMs() - receivedMonotonicMs;
+  int get ageMs => _receiptMonotonicMs() - receivedMonotonicMs;
   bool get current => identical(mux.generation, generation);
 }
 

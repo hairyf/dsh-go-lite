@@ -23,7 +23,6 @@
   "catalogAutomationSection": "Automation",
   "catalogSchedules": "Automations",
   "catalogSchedulesSummary": "Scheduled and recurring tasks",
-  "catalogAgentModelsSection": "Agents and models",
   "catalogPermission": "Permissions",
   "catalogPermissionSummary": "Choose when to ask for approval",
   "catalogAgentPresets": "Agent presets",

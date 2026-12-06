@@ -1,12 +1,12 @@
 // Strict validation for theme pack archives (theme.json + optional PNGs/fonts).
-// Shares the ZIP structure, Unicode alias, strict UTF-8 JSON and PNG integrity
-// gates with pet_pack_validator.dart and the Workshop Worker.
+// ZIP structure, Unicode asset-name aliases, strict UTF-8 JSON and PNG integrity
+// are checked here, so a locally built pack and the Workshop Worker agree.
 
 import 'dart:convert';
 import 'dart:typed_data';
 
-import '../pets/pet_name_alias.dart';
-import '../pets/pet_pack_validator.dart';
+import 'package:archive/archive.dart';
+
 import '../workshop/workshop_models.dart' show workshopLicenses;
 import 'theme_pack.dart';
 
@@ -16,6 +16,11 @@ const themeFontByteCap = 16 * 1024 * 1024;
 const themeTotalAssetByteCap = 32 * 1024 * 1024;
 const themeImageSideCap = 4096;
 const themeImageDecodedCap = 16 * 1024 * 1024;
+const themeArchiveByteCap = 64 * 1024 * 1024;
+
+const _archiveEntriesCap = 256;
+const _archiveExpandedCap = 64 * 1024 * 1024;
+const _jsonDepthCap = 64;
 
 class ThemeValidationException implements Exception {
   const ThemeValidationException(this.code, [this.detail]);
@@ -29,6 +34,210 @@ class ThemeValidationException implements Exception {
 
 void _need(bool condition, String code, [String? detail]) {
   if (!condition) throw ThemeValidationException(code, detail);
+}
+
+/// What a file name is compared by: two names that differ only in case
+/// address one file. Theme asset names are ASCII, so case is the whole rule.
+String themeAssetAlias(String name) => name.toLowerCase();
+
+/// A read-only ZIP gate for a theme pack: safe member paths, unique aliases,
+/// only store/deflate, and bounded entry, member and expanded sizes.
+class ThemeArchive {
+  ThemeArchive._(this.fileNames, this._files);
+
+  final Set<String> fileNames;
+  final Map<String, ArchiveFile> _files;
+
+  static ThemeArchive read(Uint8List bytes) {
+    if (bytes.length > themeArchiveByteCap) {
+      throw const ThemeValidationException('archive-size');
+    }
+    final Archive decoded;
+    try {
+      decoded = ZipDecoder().decodeBytes(bytes, verify: true);
+    } on Object {
+      throw const ThemeValidationException('archive-zip');
+    }
+    if (decoded.files.length > _archiveEntriesCap) {
+      throw const ThemeValidationException('archive-entries');
+    }
+    final files = <String, ArchiveFile>{};
+    final names = <String>{};
+    final aliases = <String>{};
+    var expanded = 0;
+    for (final file in decoded.files) {
+      final raw = file.name;
+      final path = raw.endsWith('/') ? raw.substring(0, raw.length - 1) : raw;
+      _checkPath(path, raw);
+      if (!aliases.add(themeAssetAlias(path))) {
+        throw ThemeValidationException('archive-path', raw);
+      }
+      if (file.isSymbolicLink) {
+        throw ThemeValidationException('archive-path', raw);
+      }
+      if (!file.isFile) continue;
+      if (file.compression != CompressionType.none && file.compression != CompressionType.deflate) {
+        throw ThemeValidationException('archive-compression', raw);
+      }
+      expanded += file.size;
+      if (expanded > _archiveExpandedCap) {
+        throw ThemeValidationException('archive-expanded-size', raw);
+      }
+      names.add(path);
+      files[path] = file;
+    }
+    return ThemeArchive._(Set.unmodifiable(names), Map.unmodifiable(files));
+  }
+
+  static void _checkPath(String path, String original) {
+    if (path.isEmpty ||
+        path.startsWith('/') ||
+        path.contains('\\') ||
+        path.contains(':') ||
+        path.codeUnits.any((unit) => unit < 0x20 || unit == 0x7F)) {
+      throw ThemeValidationException('archive-path', original);
+    }
+    for (final segment in path.split('/')) {
+      if (segment.isEmpty || segment == '.' || segment == '..') {
+        throw ThemeValidationException('archive-path', original);
+      }
+    }
+  }
+
+  /// Members named [name] at the archive root or in exactly one folder.
+  List<String> manifestPaths(String name) {
+    final found = <String>[];
+    for (final path in fileNames) {
+      if (path == name) {
+        found.add(path);
+      } else if (path.endsWith('/$name')) {
+        final prefix = path.substring(0, path.length - name.length - 1);
+        if (!prefix.contains('/')) found.add(path);
+      }
+    }
+    return found;
+  }
+
+  Uint8List readFile(String path, {required int maxBytes}) {
+    final file = _files[path];
+    if (file == null) {
+      throw ThemeValidationException('archive-member-missing', path);
+    }
+    if (file.size > maxBytes) {
+      throw ThemeValidationException('archive-member-size', path);
+    }
+    final Uint8List? read;
+    try {
+      read = file.readBytes();
+    } on Object {
+      throw ThemeValidationException('archive-member', path);
+    }
+    if (read == null) throw ThemeValidationException('archive-member', path);
+    if (read.length > maxBytes) {
+      throw ThemeValidationException('archive-member-size', path);
+    }
+    return read;
+  }
+}
+
+/// Strict UTF-8 JSON: no BOM, bounded nesting, and no syntax jsonDecode keeps.
+Object? decodeThemeJson(Uint8List bytes) {
+  if (bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
+    throw const ThemeValidationException('json-bom');
+  }
+  final String text;
+  try {
+    text = utf8.decode(bytes);
+  } on FormatException {
+    throw const ThemeValidationException('json-utf8');
+  }
+  if (_jsonDepth(text) > _jsonDepthCap) {
+    throw const ThemeValidationException('json-depth');
+  }
+  try {
+    return jsonDecode(text);
+  } on FormatException {
+    throw const ThemeValidationException('json-syntax');
+  }
+}
+
+int _jsonDepth(String text) {
+  var depth = 0, deepest = 0, inString = false, escaped = false;
+  for (final unit in text.codeUnits) {
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (unit == 0x5C) {
+        escaped = true;
+      } else if (unit == 0x22) {
+        inString = false;
+      }
+      continue;
+    }
+    if (unit == 0x22) {
+      inString = true;
+    } else if (unit == 0x7B || unit == 0x5B) {
+      depth++;
+      if (depth > deepest) deepest = depth;
+    } else if (unit == 0x7D || unit == 0x5D) {
+      depth--;
+    }
+  }
+  return deepest;
+}
+
+const _pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+int _be32(Uint8List bytes, int at) =>
+    bytes[at] << 24 | bytes[at + 1] << 16 | bytes[at + 2] << 8 | bytes[at + 3];
+
+bool _chunkIs(Uint8List bytes, int at, String type) =>
+    bytes[at] == type.codeUnitAt(0) &&
+    bytes[at + 1] == type.codeUnitAt(1) &&
+    bytes[at + 2] == type.codeUnitAt(2) &&
+    bytes[at + 3] == type.codeUnitAt(3);
+
+/// The canvas a PNG decodes to (width, height), read from IHDR; null when the
+/// signature or header is cut short.
+(int, int)? pngSize(Uint8List bytes) {
+  if (bytes.length < 33) return null;
+  for (var i = 0; i < _pngSignature.length; i++) {
+    if (bytes[i] != _pngSignature[i]) return null;
+  }
+  if (_be32(bytes, 8) != 13 || !_chunkIs(bytes, 12, 'IHDR')) return null;
+  final width = _be32(bytes, 16), height = _be32(bytes, 20);
+  if (width < 1 || height < 1) return null;
+  return (width, height);
+}
+
+/// Whether [bytes] are a structurally complete PNG whose chunk CRCs all match.
+bool pngIntact(Uint8List bytes) {
+  if (bytes.length < 8 + 25) return false;
+  for (var i = 0; i < _pngSignature.length; i++) {
+    if (bytes[i] != _pngSignature[i]) return false;
+  }
+  var at = 8;
+  var sawData = false;
+  var sawHeader = false;
+  while (at + 12 <= bytes.length) {
+    final length = _be32(bytes, at);
+    final dataEnd = at + 8 + length;
+    if (length > bytes.length - at - 12) return false;
+    final type = String.fromCharCodes(bytes, at + 4, at + 8);
+    if (getCrc32(Uint8List.sublistView(bytes, at + 4, dataEnd)) != _be32(bytes, dataEnd)) {
+      return false;
+    }
+    if (!sawHeader) {
+      if (type != 'IHDR') return false;
+      sawHeader = true;
+    } else if (type == 'IDAT') {
+      sawData = true;
+    } else if (type == 'IEND') {
+      return length == 0 && dataEnd + 4 == bytes.length && sawData;
+    }
+    at = dataEnd + 4;
+  }
+  return false;
 }
 
 bool isValidThemeFontBytes(Uint8List bytes) {
@@ -107,28 +316,16 @@ class ValidatedThemePack {
 class ThemePackValidator {
   ThemePackValidator._();
 
-  static ValidatedThemePack validateArchive(Uint8List bytes, {bool market = false}) {
-    final PetArchive archive;
-    try {
-      archive = PetArchive.read(bytes);
-    } on PetValidationException catch (error) {
-      throw ThemeValidationException(error.code, error.path);
-    }
-    return validateThemeArchive(archive, market: market);
-  }
+  static ValidatedThemePack validateArchive(Uint8List bytes, {bool market = false}) =>
+      validateThemeArchive(ThemeArchive.read(bytes), market: market);
 
-  static ValidatedThemePack validateThemeArchive(PetArchive archive, {bool market = false}) {
+  static ValidatedThemePack validateThemeArchive(ThemeArchive archive, {bool market = false}) {
     final candidates = archive.manifestPaths('theme.json');
     _need(candidates.length == 1, 'archive-theme-count');
     final manifestPath = candidates.single;
     final prefix = manifestPath.substring(0, manifestPath.length - 'theme.json'.length);
 
-    final Object? decoded;
-    try {
-      decoded = decodePetJson(archive.readFile(manifestPath, maxBytes: themeJsonCap));
-    } on PetValidationException catch (error) {
-      throw ThemeValidationException(error.code, error.path);
-    }
+    final decoded = decodeThemeJson(archive.readFile(manifestPath, maxBytes: themeJsonCap));
     _need(decoded is Map<String, Object?>, 'theme-json-object');
     final raw = decoded as Map<String, Object?>;
 
@@ -142,7 +339,7 @@ class ThemePackValidator {
     final referenced = <String>{...pack.referencedImages, ...pack.referencedFonts};
     final aliases = <String>{};
     for (final asset in referenced) {
-      final alias = petNameAlias(asset);
+      final alias = themeAssetAlias(asset);
       _need(aliases.add(alias), 'theme-asset-alias', asset);
     }
 
@@ -157,7 +354,7 @@ class ThemePackValidator {
       final Uint8List data;
       try {
         data = archive.readFile(fullPath, maxBytes: cap < remaining ? cap : remaining);
-      } on PetValidationException catch (error) {
+      } on ThemeValidationException catch (error) {
         throw ThemeValidationException(
           error.code == 'archive-member-size' ? 'theme-asset-too-large' : error.code,
           name,
@@ -194,7 +391,7 @@ class ThemePackValidator {
     final allReferenced = <String>{...referencedImages, ...referencedFonts};
     final aliases = <String>{};
     for (final name in allReferenced) {
-      _need(aliases.add(petNameAlias(name)), 'theme-asset-alias', name);
+      _need(aliases.add(themeAssetAlias(name)), 'theme-asset-alias', name);
     }
 
     final kept = <String, Uint8List>{};

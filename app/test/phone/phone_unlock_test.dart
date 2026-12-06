@@ -60,7 +60,7 @@ void main() {
       for (final (unlock, title, hint) in [
         (PhoneUnlock.systemPages, '系统设置', '含权限页、安装器、安全中心、通知栏'),
         (PhoneUnlock.secretFields, '密码和验证码', '填写密码、验证码和支付密码'),
-        (PhoneUnlock.ownApp, 'DSH Go 自身', '读取和打开 DSH Go 的界面'),
+        (PhoneUnlock.ownApp, 'DSH Go Lite 自身', '读取和打开 DSH Go Lite 的界面'),
       ]) {
         expect(find.text(title), findsOneWidget);
         expect(find.text(hint), findsOneWidget);
@@ -272,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
       final yours = find.byKey(const ValueKey('confirm-yours'));
       expect(find.descendant(of: yours, matching: find.text('这些由你来操作')), findsOneWidget);
-      for (final line in ['系统设置和权限页面', '密码和验证码', 'DSH Go 自身', '应用名单里「不碰」的 App，默认含银行、支付类']) {
+      for (final line in ['系统设置和权限页面', '密码和验证码', 'DSH Go Lite 自身', '应用名单里「不碰」的 App，默认含银行、支付类']) {
         expect(find.descendant(of: yours, matching: find.text(line)), findsOneWidget, reason: line);
       }
       expect(find.descendant(of: yours, matching: find.text('应用名单')), findsOneWidget);

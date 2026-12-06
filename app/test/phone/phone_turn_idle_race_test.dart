@@ -52,6 +52,7 @@ void main() {
     final phone = container.read(phoneTurnEndProvider.notifier);
     final source = _AlertSource()..sessions = [notify.session('s1', running: true)];
     final tracker = HostAlertTracker(
+      notify.fakeHostConnection(),
       host: HostRef.local,
       source: source,
       onAlert: (alert) => phone.onTurnEnd(alert),

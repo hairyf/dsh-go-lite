@@ -88,7 +88,7 @@ void main() {
       expect(index.search('First').single.synonym, 'First');
     });
 
-    test('iOS search keeps the available PiP setting and filters unsupported renderer controls', () {
+    test('iOS search keeps the settings it has and filters the ones it lacks', () {
       List<String?> ids(String query) => [
         for (final hit in searchSettings(
           query,
@@ -101,8 +101,10 @@ void main() {
         ))
           hit.spot?.id,
       ];
-      expect(ids('桌面宠物'), contains(Spots.petOutsideApp.id));
-      expect(ids('悬浮窗里显示'), isNot(contains(Spots.petOverlayShows.id)));
+      // 声音与触感 are Android-only but iOS has them too.
+      expect(ids(_zh.feelSounds), contains(Spots.feelSounds.id));
+      // 访问手机文件 is Android-only and iOS lacks it.
+      expect(ids(_zh.hubSettingsPhoneFiles), isNot(contains(Spots.phoneFiles.id)));
     });
 
     test('Android system commands find the phone page, not the engine shell', () {
@@ -178,11 +180,6 @@ void main() {
       final ids = _ids('api key');
       expect(ids, contains(SettingsIndex.entry(SettingsPageId.account).id));
       expect(ids, contains(Spots.webSearchKey.id));
-    });
-
-    test('「宠物」: the pets page first', () {
-      expect(_ids('宠物').first, SettingsIndex.entry(SettingsPageId.pets).id);
-      expect(_ids('pets').first, SettingsIndex.entry(SettingsPageId.pets).id);
     });
 
     test('a title beats a synonym, a synonym the path; frequent wins a tie', () {
@@ -289,7 +286,7 @@ void main() {
 
     testWidgets('on HarmonyOS: what only Android has says so, a typo stays a typo', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
-      for (final q in ['悬浮窗', '无障碍', '电池优化']) {
+      for (final q in ['无障碍', '电池优化']) {
         await _type(tester, q);
         expect(find.text(_zh.harmonySearchUnavailable), findsOneWidget, reason: q);
         expect(find.text('没有找到相关设置'), findsNothing, reason: q);
@@ -308,16 +305,9 @@ void main() {
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
     });
 
-    testWidgets('on HarmonyOS: the progress notification is listed by its own name', (tester) async {
-      await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
-      await _type(tester, '进度通知');
-      expect(find.text(_zh.harmonyLiveSwitch), findsOneWidget);
-      expect(find.text(_zh.liveSettingsSwitch), findsNothing);
-    });
-
     testWidgets('on Android: those words find their pages, and it never says so', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('android')]);
-      for (final q in ['悬浮窗', '手机操控', '无障碍', 'phone control', '电池优化']) {
+      for (final q in ['手机操控', '无障碍', 'phone control', '电池优化']) {
         await _type(tester, q);
         expect(find.text('没有找到相关设置'), findsNothing, reason: q);
         expect(find.text(_zh.harmonySearchUnavailable), findsNothing, reason: q);

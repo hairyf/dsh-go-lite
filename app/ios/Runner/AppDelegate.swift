@@ -5,7 +5,6 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private var companionVoice: IOSCompanionVoice?
 
   override func application(
     _ application: UIApplication,
@@ -13,8 +12,6 @@ import UserNotifications
   ) -> Bool {
     // Before launch finishes, or the tap that launched the app is lost.
     UNUserNotificationCenter.current().delegate = NotifyTaps.shared
-    // 停止 on the live activity can launch the app in the background.
-    IOSLiveActivity.shared.prepare()
     forgetPreviousInstall()
     #if DSH_PHONE_SELF_RUNNER_DIAGNOSTICS
     let preflight = ProcessInfo.processInfo.arguments.contains("--dsh-phone-preflight")
@@ -63,14 +60,6 @@ import UserNotifications
       DshPlugin.register(with: registrar)
       IOSPhoneControl.shared.register(messenger: registrar.messenger())
       IOSPhoneLink.shared.register(messenger: registrar.messenger(), presenter: { topViewController() })
-      IOSPetOverlay.shared.register(registrar: registrar)
-      companionVoice?.dispose()
-      companionVoice = IOSCompanionVoice(messenger: registrar.messenger(), pipAudioConfigured: {
-        IOSPetOverlay.shared.statusSnapshot["audioSessionConfigured"] as? Bool == true
-      })
-      IOSPetOverlay.shared.onTaskPauseRequested = { IOSPhoneControl.shared.pausePhoneTask(id: $0) }
-      IOSPetOverlay.shared.onTaskStopConfirmed = { IOSPhoneControl.shared.stopPhoneTaskConfirmed(id: $0) }
-      IOSPetOverlay.shared.onTaskResumeConfirmed = { IOSPhoneControl.shared.resumePhoneTask(id: $0) }
     }
   }
 }

@@ -19,7 +19,6 @@
 | 确认方式 → 始终免确认 | 同上 | 有 | AlertDialog，警示图标，红底按钮但**没设 onDanger 前景色**，按钮是笼统的「开启」 |
 | 应用名单放宽（不碰 → 照常，逐步确认 → 照常） | `phone/app_rules_page.dart` `confirmLoosening` | 有 | AlertDialog，警示图标，按钮**用主色**，「我知道风险，仍然修改」；正文两段 |
 | 无障碍「去开启」 | `phone_control_screen.dart` `_openA11y` | 跳转前没有说明 | 披露里已经讲过看屏幕和点按，不需要再拦 |
-| 宠物「App 外显示」→ 悬浮窗权限 | `pets/overlay_settings_tile.dart` → `PetOverlayController.turnOn` | **没有**，直接跳系统设置 | — |
 | 设置 › 自动执行命令 | `settings/settings_screen.dart` `_onAutoApprove` | 有，只在打开时 | AlertDialog，红底按钮，按钮是笼统的「开启」 |
 | 权限预设 → 完全权限 / 自动审查 | `features/permission_page.dart` `_confirm` | 有 | AlertDialog，红底按钮，「开启」；完全权限的文案和上一行是两套 key，中文一样 |
 | 审批卡「本对话都允许」 | `chat/widgets/approval_card.dart` `_allowAll` | **没有** | 一点就打开整个对话的自动允许 |
@@ -61,7 +60,6 @@
 | 允许构建脚本 | 高 | 以 DSH 权限执行第三方脚本；保留原对话框，带软件包列表 |
 | 自动审查 | 中 | 仍有模型把关，只是可能误判 |
 | 本对话都允许 | 中 | 只限这个对话，重启 App 就恢复；但常用，所以只提醒一次 |
-| 宠物显示在其他应用上层 | 中 | 只是跳系统设置授权，说明一次就够 |
 | 选用 root 通道（不打扰模式 › Root、自动恢复无障碍 › 申请 root 授权，`phone.root`） | 中 | 接下来是 root 管理器自己的授权弹窗；不放开 DSH 的任何规则，说明一次就够 |
 | 首次开启手机操控 | 中（保留现有披露） | 合规要求的显著披露，比一句话完整，内容不动，只加「问 AI」 |
 | 本任务免确认 | 不拦 | 每个任务开始时仍会问一次；保持现有行为 |
@@ -146,7 +144,7 @@
 - 顶栏的 ✦ 只放在三个功能最复杂、也最容易出事的页面上。其他页面都不加，免得每页右上角都有一颗星。
 - 设置首页不放顶栏键，而是在「关于」里加一行带文字的「使用帮助」。想找帮助的人会去「关于」里找，带文字的一行也比一颗星更容易看懂。
 - 风险提醒里的「问 AI」放在主键下面，用小字。它是犹豫时的出路，不和主键抢视觉重心。
-- 宠物悬浮窗和自动审查的提醒不放「问 AI」：前者只是去系统设置授权，后者说明里没有写到。
+- 自动审查的提醒不放「问 AI」：说明里没有写到。
 
 ## 5. 文案（终稿）
 
@@ -161,7 +159,6 @@
 | 访问手机文件（高） | 让 AI 访问手机文件？ / Let AI access phone files? | AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。 / AI can read and change your photos, downloads and documents. The engine restarts once. | 允许读写 / Allow access |
 | 自动审查（中） | 开启自动审查？ / Turn on Auto review? | 每次操作由模型判断放不放行，可能误判。 / The model decides whether to allow each action. It may get it wrong. | 开启自动审查 / Turn on Auto review |
 | 本对话都允许（中） | 本对话都允许？ / Allow everything in this chat? | 这个对话之后的命令和改动都直接放行，可在输入框上方随时关闭。 / Commands and changes in this chat run without asking. Turn it off above the message box anytime. | 全部允许 / Allow all |
-| 宠物显示在 App 外（中） | 显示在其他应用上层？ / Show over other apps? | 要在系统设置里为 dsh-go 打开「显示在其他应用上层」，宠物才能出现在别的 App 上。 / Turn on “Display over other apps” for dsh-go in system settings so your pet can appear outside the app. | 去设置 / Open settings |
 
 通用：「不再提示 / Don’t show again」「不确定？问 AI / Not sure? Ask AI」「问 AI / Ask AI」「使用帮助 / Help」「不懂的地方，问 AI / Ask AI about anything here」。远程提示：「这台主机没有 dsh-go 使用说明，回答可能不准确 / This host doesn’t have the dsh-go guide, so answers may be off」。
 
@@ -178,4 +175,4 @@
 
 - `test/common/risk_notice_test.dart`：两档的显示规则；「不再提示」默认勾上、取消勾选、× 不记、重启后仍然生效；「问 AI」不执行操作并发出问题；对称测量；320dp × 1.3 / 2 字号不溢出、不截断；浅色和深色 golden。
 - `test/state/ask_ai_test.dart`：本机、SSH、Relay 三种主机拼出的内容；附件内容就是对应的说明页；网页模式下入口隐藏。
-- 各入口：始终免确认、应用名单放宽、自动执行命令、访问手机文件、权限预设、本对话都允许、宠物悬浮窗都能到达对应的提醒；三个顶栏、设置行、披露里的「问 AI」都会关闭页面，并把正确的问题放进新对话。
+- 各入口：始终免确认、应用名单放宽、自动执行命令、访问手机文件、权限预设、本对话都允许都能到达对应的提醒；三个顶栏、设置行、披露里的「问 AI」都会关闭页面，并把正确的问题放进新对话。

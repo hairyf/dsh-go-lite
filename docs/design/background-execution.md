@@ -20,7 +20,7 @@
 | dsh-Go Android 基线 | `specialUse` 前台服务；运行期间持有 `PARTIAL_WAKE_LOCK`；电池/厂商设置引导；子引擎被杀限次恢复 | 服务返回 `START_NOT_STICKY`，整个宿主消失后内存里的恢复代码无法执行；锁不免除内存回收、Doze 或厂商断网 |
 | WhyWhySeeYa Android | 前台服务、锁、Manifest、启动器与主仓相同 | 新增保活实际在 iOS；该 fork 还落后部分主仓启动故障修复，不能把旧差异当新优化 |
 | OpenMinis Android | `mediaPlayback` 前台服务、唤醒锁、厂商设置；全会话共享 shell 软预算 | 标签不是实际音频功能；`START_STICKY` 重建时若内存 tracker 无任务仍会停止，不是任意任务自动恢复 |
-| dsh-Go iOS 基线 | iOS 26 `BGContinuedProcessingTask`；可选真实宠物 PiP 独立提供许可；短时额度用于暂停收尾 | 系统可拒绝/到期/取消；旧 iOS 无持续任务额度，短时收尾不是无限执行 |
+| dsh-Go iOS 基线 | iOS 26 `BGContinuedProcessingTask`；可选真实画中画独立提供许可；短时额度用于暂停收尾 | 系统可拒绝/到期/取消；旧 iOS 无持续任务额度，短时收尾不是无限执行 |
 | WhyWhySeeYa iOS | 原有持续任务外，加静音循环、后台定位和自建 Live Activity | 无任务也可在离前台时开启静音；绕过现有音频协调器；停止静音时未通知引擎撤回后台许可；位置权限、音频冲突、耗电和审核风险 |
 | OpenMinis iOS | 用户可选增强保护、定位会话/更新、静音音频、持续处理任务和独立 Live Activity | 按任务和开关限定、音频有协调/退让、闲置有界收尾，比 fork 谨慎；仍占定位/音频资源，不能保证存活 |
 

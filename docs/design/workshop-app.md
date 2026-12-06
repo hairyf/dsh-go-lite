@@ -1,5 +1,7 @@
 # App 创意工坊：数据层、导出与页面
 
+> Lite 版状态：创意工坊只保留主题包；宠物与伙伴 kind 及相关安装、导出、预览流程已移除。以下为上游历史设计。
+
 2026-11-12。**未在真机上验证**，下面的行为依据源码和单元测试，真机要看的步骤在文末。接口以 [Worker v1 合同](../../services/share-worker/docs/workshop-api.md) 为准，Worker 一侧的实现见 [workshop-worker.md](workshop-worker.md)。本文记录 App 侧数据层（`app/lib/workshop/`）、伙伴包的完整性检查与换包门、导出和投稿的约定，以及页面（`app/lib/ui/workshop/`）怎么用它们。
 
 ## 目录与缓存
@@ -79,7 +81,7 @@ Companion 槽位的列表读取将预期的收据、存储和恢复错误经既�
 
 同 root 的 store 实例共享队列、`revision` 与 `revisions`。`beforeChanges(Future<void> Function() stopReaders)` 注册换包门，返回注销函数。事务先发布开始 revision，await 每个门关闭读取者，再修改目录；门失败返回明确的 `companion_readers_busy`，不移动 live。成功或失败均发布结束 revision。门内不要等待同 store 的操作，否则等待本身所持的队列会死锁。读者应先订阅 revision，再 await `unavailableReason`，检查前后 revision 一致才使用结果。
 
-悬浮窗一侧的接线顺序：在 `beforeChanges` 中 await 原生 `configure(float: null)` 完成 WebView 销毁，再 await `server.close`；`revisions` 驱动异步重新检查与重建，用自己的检查代次与 revision 丢弃晚到的结果。细节见 [companion-floating.md](companion-floating.md)。`pack.previous` 在进程中断后由下一次操作恢复；删除先 rename 到 trash，避免半删与旧备份复活。
+悬浮窗一侧的接线顺序：在 `beforeChanges` 中 await 原生 `configure(float: null)` 完成 WebView 销毁，再 await `server.close`；`revisions` 驱动异步重新检查与重建，用自己的检查代次与 revision 丢弃晚到的结果。`pack.previous` 在进程中断后由下一次操作恢复；删除先 rename 到 trash，避免半删与旧备份复活。
 
 ## 导出
 

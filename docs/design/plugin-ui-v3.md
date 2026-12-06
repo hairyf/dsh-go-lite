@@ -10,7 +10,7 @@
 
 本节取代下文「浮层岛撤掉 / 不做」的路线结论；其余普查数字与 P1 / P2 表保留为 2026-10-28 历史快照，不重算成兼容率。现在补 `shell.overlay`：在插件详情逐包显式启用，本机偏好按主机保存，`ui.json` 的 `plugins.seats` 显式值优先；桥接按包 + cell 只放行被启用条目。浮层只挂 `HomeShell.chat` 内的 `ChatScreen` 聊天内容区，以 `ClipRect` 裁在原生顶栏与输入框之间，不覆盖原生 chrome、抽屉、右详情或模态；未决审批 / 未答问题时停止，键盘出现时视口随原生布局收缩，不能跨 App。另给 `sidebar.footer.action`、`settings.plugins.tab`、`plugins.detail.section` 从插件详情打开的单包、单 cell 整页入口。
 
-触摸穿透依据矩形，不是像素 alpha；快速运动时采样 / 桥接有滞后。首岛约 200 MB 仅是 Android 15 x86_64 debug 模拟器估测，真机未验。19% 只代表历史静态用量，不承诺所有浮层插件免改可用。不自动开启音频免手势播放，本轮也不新增原生 `pets` / `bubbles` / `actions` 协议。作者与使用边界见 [网页面板](../plugins/web-panels.md)。
+触摸穿透依据矩形，不是像素 alpha；快速运动时采样 / 桥接有滞后。首岛约 200 MB 仅是 Android 15 x86_64 debug 模拟器估测，真机未验。19% 只代表历史静态用量，不承诺所有浮层插件免改可用。不自动开启音频免手势播放，本轮也不新增原生 `bubbles` / `actions` 协议。作者与使用边界见 [网页面板](../plugins/web-panels.md)。
 
 ## 0. 结论
 
@@ -104,7 +104,7 @@
 | slot | 类 | 包数 | 占比 | 现在 | P1 / P2 |
 |---|---|---|---|---|---|
 | `settings.section` | A | 1350 | 39 % | 原生表单 / 整页岛 | — |
-| `shell.overlay` | B | 664 | 19 % | 无 | P2 岛内浮层；宠物走 P3 宠物包 |
+| `shell.overlay` | B | 664 | 19 % | 无 | P2 岛内浮层 |
 | `sidebar.footer.action` | E | 401 | 12 % | 无 | P2 整页岛（需配方 PoC） |
 | `plugins.bundle.config` | A | 309 | 9 % | 原生表单 / 整页岛 | — |
 | `conversation.input.dock` | B | 276 | 8 % | 无 | P1 聊天页「插件」弹层 |
@@ -314,7 +314,6 @@ SDK 配套一个检查：`dsh-go-plugin-check --from-web <插件目录>` 读出�
 | `notify` | 应用内横幅（App 在前台时） | 标题 + 正文 + 目标 | 每分钟 1 条 | Notification API、`shell.overlay` 提示 | P2 |
 | `widgets` | 桌面小部件（Android） | 复用状态条数据 `{text, icon, tone}` | 1 | — | P3 |
 | 后台系统通知 | 系统通知栏 | 同 `notify` | 同上 | — | P3 |
-| `pets` | 宠物站位 | 宠物包（`pets.md`） | 1 | `shell.overlay` 里的宠物 | P3 |
 
 **考虑过、不做的**：顶栏加插件按钮（顶栏是原生界面的门面，按钮数和对称都已定死，插件操作进对话详情的「⋯」）；抽屉加分节（替换点）；新对话空状态的建议卡（一屏一个重心，归用户的 ui.json）；换肤（只给用户的 ui.json）。
 
@@ -563,7 +562,7 @@ owner 举的例子里，**已经有的**：列表 `list`、网格 `grid`、标�
 
 ### 6.3 P3
 
-桌面小部件、后台系统通知、宠物包（`pets.md`）、音视频组件（和 media-generation 的视频一起）、用户消息的消息操作、桥接浏览器半侧的 React 渲染器（同一份 `dshGo` 声明在网页版也显示，作者写一次两边用）、A2UI 方言、向上游提议（逐条 `data-slot` 标记、第三方面板的深链 id、把工具的 `presentResult` 视图经会话 API 下发）。每项开工前单独评估。
+桌面小部件、后台系统通知、音视频组件（和 media-generation 的视频一起）、用户消息的消息操作、桥接浏览器半侧的 React 渲染器（同一份 `dshGo` 声明在网页版也显示，作者写一次两边用）、A2UI 方言、向上游提议（逐条 `data-slot` 标记、第三方面板的深链 id、把工具的 `presentResult` 视图经会话 API 下发）。每项开工前单独评估。
 
 ## 7. 作者文档与 SDK 同步
 
@@ -621,7 +620,7 @@ owner 举的例子里，**已经有的**：列表 `list`、网格 `grid`、标�
 | slot | 类 | 包数 | 现在 | 之后 |
 |---|---|---|---|---|
 | `settings.section` | A | 1350 | 原生表单 / 整页岛 | — |
-| `shell.overlay` | B | 664 | 无 | P2 岛内浮层；P3 宠物包 |
+| `shell.overlay` | B | 664 | 无 | P2 岛内浮层 |
 | `sidebar.footer.action` | E | 401 | 无 | P2 整页岛（PoC） |
 | `plugins.bundle.config` | A | 309 | 原生表单 / 整页岛 | — |
 | `conversation.input.dock` | B | 276 | 无 | P1 聊天页「插件」弹层 |

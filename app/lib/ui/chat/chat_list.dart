@@ -15,7 +15,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../pets/pet_signals.dart' show petHeadroomProvider;
 import '../../plugins/native/native_surface.dart' show nativeTurnNoteProvider;
 import '../../state/agents_state.dart' show hostSessionsProvider, selectConversation;
 import '../../state/app_notes.dart';
@@ -25,8 +24,6 @@ import '../../state/chat_reveal.dart';
 import '../../state/chat_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/fork_prompt_receipt.dart' show firstOwnForkPrompt;
-import '../../companion/companion_reply.dart' show companionHasMarks, companionWithoutMarks;
-import '../../companion/companion_state.dart' show companionSessionFilterProvider;
 import '../../state/hosts_state.dart' show HostKind, HostRef, activeHostProvider;
 import '../../state/regenerate.dart';
 import '../../state/reply_versions_state.dart';
@@ -37,7 +34,6 @@ import '../common/bleed.dart';
 import '../common/fluid_bits.dart';
 import '../common/smooth_size.dart';
 import '../common/ui_trace.dart';
-import '../pets/pet_perch.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../update/update_sheet.dart' show checkForUpdates;
@@ -965,7 +961,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
           key = row.key;
           if (!reveal.afterReply) break;
         }
-      } else if (key != null && row is AssistantRow && !row.item.screenLine && row.showActions && row.stable) {
+      } else if (key != null && row is AssistantRow && row.showActions && row.stable) {
         key = row.key;
       }
     }
@@ -1078,13 +1074,10 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
       _forgetBuiltRows();
     }
     if (versionFlags?.needsPrompt == true && s.controlReady && !s.loading) _restoreVersionBinding(host);
-    // Her conversation reads as talk: marks out, what she used folded away.
-    _hers = ref.watch(companionSessionFilterProvider)(host, widget.sessionId);
     _deriveRows(
       s,
-      foldTurns: _hers || ref.watch(settingsProvider.select((s) => s.foldCompletedTurns)),
+      foldTurns: ref.watch(settingsProvider.select((s) => s.foldCompletedTurns)),
       artifacts: ref.watch(sessionArtifactsProvider(widget.sessionId)),
-      compactTools: _hers,
     );
     if (_openingVersion case final reveal?) {
       ref.listen(activeHostProvider, (_, next) {
@@ -1119,11 +1112,6 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
       _forgetBuiltRows();
     }
 
-    // Images in replies read this conversation's workspace.
-    final headroom = ref.watch(petHeadroomProvider);
-    ref.listen(petHeadroomProvider, (_, _) {
-      if (_pinned) _follow();
-    });
     // Back in the app to read a result (a finished phone task): the newest line.
     ref.listen(chatRevealProvider, (_, reveal) {
       if (reveal?.sessionId == widget.sessionId && reveal?.promptSeq == null) jumpToBottom();
@@ -1136,9 +1124,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
           if (_lastViewport != null && _lastViewport != viewport && _pinned) {
             _follow();
           }
-          // The chat page's pet stands over the composer: the last line
-          // stops clear of it (0 without a pet).
-          final bottomPad = widget.bottomInset + AppSpace.sm + headroom;
+          final bottomPad = widget.bottomInset + AppSpace.sm;
           final anchor = viewport <= 0 ? 1.0 : ((viewport - bottomPad) / viewport).clamp(0.0, 1.0);
           final anchorPixels = viewport * anchor;
           if (_lastViewport != null && !_pinned && _scroll.hasClients) {
@@ -1423,14 +1409,7 @@ class _ChatListState extends ConsumerState<ChatList> with SingleTickerProviderSt
   // ---------------------------------------------------------------------------
   // 显式分叉打开新对话；重答和编辑保留为同一对话的版本。
 
-  /// This is the companion's conversation (伙伴小屋).
-  bool _hers = false;
-
   Widget _reply(AssistantChatItem item, bool showActions, TurnTrace? footnote) {
-    // Her expression and action marks move her in the room; here they are not words.
-    if (_hers && companionHasMarks(item.text, streaming: item.streaming)) {
-      item = replyWithText(item, companionWithoutMarks(item.text, streaming: item.streaming));
-    }
     // A picture a media card shows is not drawn again in the reply.
     if (item.text.contains('![')) {
       if (withoutShownImages(item.text, ref.read(sessionMediaPathsProvider(widget.sessionId))) case final text?) {
@@ -1858,7 +1837,6 @@ class _VersionNavigation extends ConsumerWidget {
       prompt = item.seq;
       reply = null;
     } else if (item is AssistantChatItem &&
-        !item.screenLine &&
         !item.streaming &&
         !item.interrupted &&
         item.text.trim().isNotEmpty) {
@@ -2045,28 +2023,25 @@ class _JumpToBottom extends StatelessWidget {
 
     return ValueListenableBuilder<bool>(
       valueListenable: visible,
-      builder: (context, show, _) => PetAvoid(
-        active: show,
-        child: IgnorePointer(
-          ignoring: !show,
-          child: AnimatedScale(
-            scale: show ? 1 : (fluid ? 0.6 : 0.8),
-            duration: fluid && show ? AppMotion.popCurve.duration : quick,
-            curve: fluid && show ? AppMotion.popCurve : AppMotion.enter,
-            child: AnimatedOpacity(
-              opacity: show ? 1 : 0,
-              duration: quick,
-              child: Semantics(
-                button: true,
-                label: waiting > 0 ? l10n.chatWaitingBackToBottom(waiting) : l10n.chatBackToBottom,
-                excludeSemantics: true,
-                onTap: onTap,
-                child: AnimatedSwitcher(
-                  duration: quick,
-                  layoutBuilder: (current, previous) =>
-                      Stack(alignment: Alignment.centerRight, children: [...previous, ?current]),
-                  child: waiting > 0 ? pill : circle,
-                ),
+      builder: (context, show, _) => IgnorePointer(
+        ignoring: !show,
+        child: AnimatedScale(
+          scale: show ? 1 : (fluid ? 0.6 : 0.8),
+          duration: fluid && show ? AppMotion.popCurve.duration : quick,
+          curve: fluid && show ? AppMotion.popCurve : AppMotion.enter,
+          child: AnimatedOpacity(
+            opacity: show ? 1 : 0,
+            duration: quick,
+            child: Semantics(
+              button: true,
+              label: waiting > 0 ? l10n.chatWaitingBackToBottom(waiting) : l10n.chatBackToBottom,
+              excludeSemantics: true,
+              onTap: onTap,
+              child: AnimatedSwitcher(
+                duration: quick,
+                layoutBuilder: (current, previous) =>
+                    Stack(alignment: Alignment.centerRight, children: [...previous, ?current]),
+                child: waiting > 0 ? pill : circle,
               ),
             ),
           ),

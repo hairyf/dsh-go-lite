@@ -8,11 +8,10 @@
 //   main()             begin：系统画了什么（图标像素、方块大小、底色）→ 首帧原样画出
 //   首帧               Android 12+：系统启动画面盖在首帧上，原生量出它的图标位置送来
 //                      （systemSplash）→ 按量到的位置再画一帧 → reveal：系统画面淡出
-//   交接完成           动画开始（默认是小鲸鱼跳进图标，whale_motion.dart）；8–11 首帧即开始
+//   交接完成           动画开始（用户自己的启动画面；默认只是静止的图标）；8–11 首帧即开始
 //   RootGate 出界面    ready：每次 App 冷启动都把动画播完一轮再收，不管引擎在跑、现起还是没开：
 //                      自定义画面按它本身的长度，不设上限（轻量模式也播，只有系统要求减少动画时
-//                      停在首帧、不等）；默认动画 4.3 s（轻量 / 减少动画时只有静止的图标，界面
-//                      可用就收）。轻点屏幕随时跳过
+//                      停在首帧、不等）；默认画面界面可用就收。轻点屏幕随时跳过
 //
 // 系统阶段画不画图标（systemIcon）：清单里的启动主题画不了用户选的桌面图标（activity-alias
 // 不能各有主题），所以只铺页面底色；Android 13+ 由原生把下一次启动的启动主题换成所选图标
@@ -373,7 +372,7 @@ class LaunchController extends ChangeNotifier {
   }
 
   /// The app is usable (RootGate shows its first page). The motion plays its round first (the
-  /// user's picture, or the default whale); with nothing playing (减少动画) it leaves now.
+  /// user's picture); with nothing playing it leaves now.
   void ready() {
     if (_ready) return;
     _ready = true;
@@ -398,7 +397,7 @@ class LaunchController extends ChangeNotifier {
 
   /// What the launch screen still covers (before the hand-over too), with motion allowed: its
   /// whole round on every cold start of the app, whatever the engine is doing (the user's own
-  /// picture opening, then however long it is; the default whale, 4.3 s).
+  /// picture opening, then however long it is).
   bool get _coldHold => !_skipped && !_reduced;
 
   /// Whether the launch screen stays although the app is ready: until its motion has played its

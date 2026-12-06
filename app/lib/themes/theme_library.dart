@@ -13,7 +13,6 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../pets/pet_pack_validator.dart' show PetArchive, PetValidationException, decodePetJson, petArchiveByteCap;
 import '../workshop/workshop_export.dart';
 import '../workshop/workshop_models.dart';
 import '../workshop/workshop_receipt.dart';
@@ -500,19 +499,19 @@ Future<void> _evictFolderImages(Directory dir) async {
 Future<Uint8List> _readArchiveBytes(File file) async {
   final input = await file.open();
   try {
-    if (await input.length() > petArchiveByteCap) {
+    if (await input.length() > themeArchiveByteCap) {
       throw const ThemeValidationException('archive-size');
     }
     final output = BytesBuilder(copy: false);
     var total = 0;
-    while (total <= petArchiveByteCap) {
-      final remaining = petArchiveByteCap + 1 - total;
+    while (total <= themeArchiveByteCap) {
+      final remaining = themeArchiveByteCap + 1 - total;
       final chunk = await input.read(remaining < 65536 ? remaining : 65536);
       if (chunk.isEmpty) break;
       output.add(chunk);
       total += chunk.length;
     }
-    if (total > petArchiveByteCap) {
+    if (total > themeArchiveByteCap) {
       throw const ThemeValidationException('archive-size');
     }
     return output.takeBytes();
@@ -562,7 +561,7 @@ Future<({String id, String? backup})> _installThemeArchive(
   final staging = Directory('$rootPath/.staging-$stamp');
   try {
     final bytes = await _readArchiveBytes(File(zipPath));
-    final archive = PetArchive.read(bytes);
+    final archive = ThemeArchive.read(bytes);
     if (archive.manifestPaths('theme.json').isEmpty) {
       throw const ThemeImportException(ThemeImportProblem.noPack);
     }
@@ -605,8 +604,6 @@ Future<({String id, String? backup})> _installThemeArchive(
     throw _mapValidationProblem(error);
   } on ThemeImportException {
     rethrow;
-  } on PetValidationException catch (error) {
-    throw _mapValidationProblem(ThemeValidationException(error.code, error.path));
   } on FileSystemException catch (error) {
     throw ThemeImportException(
       ThemeImportProblem.storage,
@@ -650,7 +647,7 @@ Future<void> _exportThemePack((String, String, Map<String, String>) args) async 
     if (await FileSystemEntity.type(folder, followLinks: false) != FileSystemEntityType.directory) {
       throw const ThemeImportException(ThemeImportProblem.noPack);
     }
-    final decoded = decodePetJson(await _themeExportRead(File('$folder/theme.json'), themeJsonCap));
+    final decoded = decodeThemeJson(await _themeExportRead(File('$folder/theme.json'), themeJsonCap));
     if (decoded is! Map<String, Object?>) {
       throw const ThemeImportException(ThemeImportProblem.badPack);
     }

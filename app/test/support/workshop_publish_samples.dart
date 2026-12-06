@@ -98,7 +98,7 @@ Future<WorkshopPublishSample> publishReadyEnglish() => _publishReady(WorkshopSam
 
 Future<void> _pendingUnsentSample(PublishHarness harness) async {
   await _prepareSample(harness, source: const WorkshopPublishSource(
-    kind: 'companion', localId: 'companion', name: '月白伙伴'));
+    kind: 'theme', localId: 'companion', name: '月白伙伴'));
   // The production Client supplies this marker only before entering POST.
   // This sample injects that contract into the real notifier; it does not
   // itself execute the Client's transport or its separate regression tests.

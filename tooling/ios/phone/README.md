@@ -16,12 +16,8 @@ CoreDevice by default; XCTest is a separately enabled enhancement.
   the settings page say so; an input request is rejected before dispatch. The
   user may choose XCTest for the target app and obtain a new observation, or
   take over. No uncertain action or old observation is replayed across routes.
-- Every phone call requires its own native foreground approval. A task grant,
-  notification tap or PiP restoration does not approve the next action.
-- The pet's actually playing, unsuspended PiP is an independent source of local
-  engine background execution. Closing or pausing it withdraws that source;
-  a separate accepted continued-processing task remains independent. An enabled
-  switch is not proof that iOS is executing the app.
+- Every phone call requires its own native foreground approval. A task grant or
+  notification tap does not approve the next action.
 
 See the [native setup contract](../phone-control/UI-CONTRACT.md),
 [backend README](../phone-self-runner/README.md), and the bilingual user guide
@@ -54,7 +50,6 @@ only, with a separate restore flow for temporary CoreDevice text input.
 python3 tooling/ios/phone/check-catalog.py --repo .  # Kotlin compiler and JRE on PATH
 node --test runtime/ios/phone/bridge.test.mjs runtime/tests/ios-phone-descriptions.test.mjs
 python3 tooling/ios/engine-smoke/test-engine-background.py  # macOS Foundation
-bash tooling/ios/pet-overlay-tests/contract.sh
 ```
 
 `registry-check.mjs` exercises the actual ToolRuntime/MCP adapter with the
@@ -86,7 +81,7 @@ Every other field, including types, enums, required fields and
 Android's capabilities or register Android-only additions on iOS.
 
 A desktop DVT screenshot or a fixture pass does not establish on-device
-RPPairing/PiP/input operation. Record device results separately in
+RPPairing/input operation. Record device results separately in
 [DEVICE_TEST_PROGRESS.md](../phone-self-runner/DEVICE_TEST_PROGRESS.md). Never
 publish pairing records, credentials, user screenshots, clipboard contents or
 conversation logs as test evidence.

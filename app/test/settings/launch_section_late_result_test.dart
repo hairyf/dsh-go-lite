@@ -218,7 +218,11 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'late completion must not read a disposed widget ref');
         expect(container!.read(customLaunchProvider).value?.path, success ? image.path : null);
         final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getString(CustomLaunch.prefsKey), success ? contains(image.path) : isNull);
+        final stored = prefs.getString(CustomLaunch.prefsKey);
+        expect(stored, success ? isNotNull : isNull);
+        if (stored != null) {
+          expect((jsonDecode(stored) as Map)['path'], image.path);
+        }
       } finally {
         // Release the input even when a preceding assertion fails; no predicted
         // native-success gate or timeout is needed to join this real seam.

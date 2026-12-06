@@ -293,11 +293,10 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
   private var acknowledged = -1
   private(set) var failure: String?
   private var continuedProcessing = false
-  private var pictureInPicture = false
   private var backgroundAudio = false
   private var backgroundLocation = false
   private var voiceCall = false
-  var continued: Bool { continuedProcessing || pictureInPicture || backgroundAudio || backgroundLocation || voiceCall }
+  var continued: Bool { continuedProcessing || backgroundAudio || backgroundLocation || voiceCall }
   private var retryDelay = 1.0
   private var retry: DispatchWorkItem?
   private var task: URLSessionTask?
@@ -345,12 +344,6 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
     observed()
   }
 
-  func observe(pictureInPicture: Bool) {
-    guard pictureInPicture != self.pictureInPicture else { return }
-    self.pictureInPicture = pictureInPicture
-    observed()
-  }
-
   func observe(backgroundAudio: Bool, backgroundLocation: Bool) {
     guard self.backgroundAudio != backgroundAudio || self.backgroundLocation != backgroundLocation else { return }
     self.backgroundAudio = backgroundAudio
@@ -389,7 +382,7 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
   }
 
   func status() -> [String: Any?] {
-    ["foreground": foreground, "continued": continued, "pictureInPicture": pictureInPicture,
+    ["foreground": foreground, "continued": continued,
      "continuedProcessing": continuedProcessing, "backgroundAudio": backgroundAudio,
      "backgroundLocation": backgroundLocation, "voiceCall": voiceCall, "revision": revision,
      "acknowledgedRevision": acknowledged < 0 ? nil : acknowledged, "error": failure]
@@ -470,7 +463,7 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
     request.httpMethod = "POST"
     request.setValue(cookie, forHTTPHeaderField: "Cookie")
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    // Only observed execution sources count: continued processing, PiP, playing
+    // Only observed execution sources count: continued processing, playing
     // owned audio or delivered background location. A setting alone never grants it.
     let foreground = self.foreground
     let continuous = !foreground && continued
@@ -655,14 +648,6 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
         self.continued.update(running: self.localTurnRunning || active)
         self.backgroundProtection.update(taskRunning: self.localTurnRunning || active)
       }
-      IOSPetOverlay.shared.onKeepingAliveChanged = { [weak self] active in
-        self?.queue.async { [weak self] in
-          self?.lifecycle.observe(pictureInPicture: active)
-          self?.emitStatus()
-        }
-      }
-      let active = IOSPetOverlay.shared.isKeepingAlive
-      queue.async { [self] in lifecycle.observe(pictureInPicture: active) }
       IOSSpeechChannel.onBackgroundCallChanged = { [weak self] active in
         guard let self else { return }
         var pauseOwner: UUID?

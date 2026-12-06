@@ -1,11 +1,11 @@
 {
   "@@locale": "zh",
   "iosSaveToFiles": "存到「文件」",
-  "iosFilesFolderHint": "文件 App 的 DSH Go 文件夹",
+  "iosFilesFolderHint": "文件 App 的 DSH Go Lite 文件夹",
   "iosSavingToFiles": "正在存到「文件」…",
   "iosCommandExportDescription": "把这个对话的完整记录打包成 ZIP，分享或存到「文件」",
   "iosEnableBanners": "横幅不弹时，到系统设置打开「横幅」",
-  "iosNotificationSettingsFailed": "没能打开系统设置。到「设置 → DSH Go → 通知」里开启",
+  "iosNotificationSettingsFailed": "没能打开系统设置。到「设置 → DSH Go Lite → 通知」里开启",
   "iosVoiceSystemHint": "使用系统的语音识别",
   "iosVoiceAllowSystem": "请在系统设置里允许语音识别",
   "iosPluginsPermissionLocalThirdParty": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 DSH 官方审核。",
@@ -96,8 +96,6 @@
   "iosPhoneLinkErrorStorage": "保存失败：「记住在这台手机上」需设手机锁屏密码。",
   "iosPhoneLinkErrorPairingRequired": "先导入配对凭据。",
   "iosPhoneLinkErrorTunnel": "连不上本机服务。请确认 LocalDevVPN 已接通且开发者模式已开启，再重新检查。",
-  "iosSpeechCallEndNoRecognizer": "尚无可用的语音识别方式：请登录 DeepSeek 账号、填 API Key 或配置其他云端识别。\n\niOS 暂不支持下载本地语音模型。",
-  "iosSpeechCallEndNoRecognizerSignedIn": "当前连接无法用已登录账号识别录音（如经 DSH Remote 中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。",
   "iosPhoneLinkErrorPairingRejected": "手机不认这份配对凭据。重新生成一份再导入。",
   "iosPhoneLinkErrorDdiNeeded": "需要先准备开发者镜像。",
   "iosPhoneLinkErrorDdiDownload": "镜像下载没成功。检查网络后再试。",
@@ -114,34 +112,5 @@
         "type": "String"
       }
     }
-  },
-  "iosPetPipTitle": "宠物画中画",
-  "iosPetPipHint": "可选的宠物小窗，可辅助后台保活。手机操控走系统持续任务，无需提前开画中画或选宠物。",
-  "iosPetPipRequired": "可选，默认关闭",
-  "iosPetPipReady": "已就绪，手机任务开始时出现",
-  "iosPetPipKeepingAlive": "正在让 App 在后台继续运行",
-  "iosPetPipAlways": "任务结束后也留着",
-  "iosPetPipStart": "开始画中画",
-  "iosPetPipStartHint": "画中画没有自己出现时，点这里打开",
-  "iosPetPipPaused": "手机任务在画中画里暂停了",
-  "iosPetPipReview": "继续或停止",
-  "iosPetPipResume": "恢复",
-  "iosPetPipChoosePet": "选宠物",
-  "iosPetPipErrorNoPet": "先选一只宠物",
-  "iosPetPipErrorUnsupported": "这台手机不支持画中画",
-  "iosPetPipErrorLocked": "锁屏时画中画停了",
-  "iosPetPipErrorAudio": "录音、通话或别的声音占用时，画中画停了",
-  "iosPetPipErrorPack": "这只宠物的素材有问题，换一只试试",
-  "iosPetPipErrorStart": "画中画没能打开",
-  "iosPetPipErrorClosed": "画中画被关掉了",
-  "iosPetPipErrorOther": "画中画停了（{code}）",
-  "@iosPetPipErrorOther": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
-  "iosPetPipChoosePetHint": "在宠物设置里选一只",
-  "iosPetPipReopen": "重新准备画中画"
+  }
 }

@@ -1,25 +1,29 @@
 /// Where in-app updates come from. Everything network-facing about updates is
 /// configured here; the conventions and trade-offs are in `docs/release.md`.
 ///
-/// Checks compare our own release feed and GitHub's manifest. Beta builds
-/// also compare their channel ([UpdateChannel], `go.chimneys.ai/beta/update.json`).
-/// The GitHub API backs up its manifest; public accelerators are a last resort.
+/// DSH Go Lite checks this fork's own GitHub releases (`updateRepo`) and nothing
+/// else: the upstream self-hosted copy, its preview track and its beta channel are
+/// not used by default. The GitHub API is the metadata source; public accelerators
+/// remain a last resort for the download.
 ///
 /// Build-time overrides (no code change needed):
-/// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to the public
-///   preview track (`dl.chimneys.ai/run/update.json`, no GitHub or mirrors);
+/// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to a preview track
+///   under the mirror (no GitHub or accelerators);
 /// - `--dart-define=DSH_BETA_CHANNEL_ORIGIN=https://example.com` moves the beta
-///   channel;
+///   channel (with `DSH_BETA_CHANNEL_TOKEN`, empty = off);
 /// - `--dart-define=DSH_UPDATE_MIRROR=https://example.com` moves the copy of
-///   the release files (empty string = none);
+///   the release files (empty, the default = none);
 /// - `--dart-define=DSH_UPDATE_FEED=https://example.com/dsh/update.json`
 ///   asks another manifest in place of the copy's (empty string = none);
 /// - `--dart-define=DSH_UPDATE_MIRRORS=https://a.example/,https://b.example/`
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
-/// GitHub repository the releases live in.
-const updateRepo = 'ccch1mneyyy/dsh-go';
+/// GitHub repository the releases live in: this fork's.
+const updateRepo = 'hairyf/dsh-go-lite';
+
+/// DSH Go Lite ships without the upstream self-hosted copy or beta channel: the
+/// fork's own GitHub releases are the only update source.
 
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
@@ -36,13 +40,12 @@ Uri githubLatestAsset(String name) => Uri.parse('https://github.com/$updateRepo/
 Uri githubReleaseAsset(String tag, String name) =>
     Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
 
-/// The share host (services/share-worker). It serves the beta channel under
-/// `/beta/`; public files come from [updateDownloadOrigin].
+/// The upstream project's share host, kept for the override hooks below. DSH Go
+/// Lite does not use it: [defaultUpdateSources] starts with no mirror and no feed.
 const updateMirrorOrigin = 'https://go.chimneys.ai';
 
-/// Our public copy of the release files (an R2 bucket): `/update.json`, the
-/// latest public manifest with absolute asset URLs, and
-/// `/download/<version>/<file>` for every file of every release.
+/// The upstream project's public copy of its release files, kept for the same
+/// hooks. DSH Go Lite's default is no copy at all.
 const updateDownloadOrigin = 'https://dl.chimneys.ai';
 
 /// Standalone preview track (`DSH Run`, package `...dsh_app.run`): serves its
@@ -148,12 +151,12 @@ const publicMirrors = [
 ];
 
 const _unset = '\u0000';
-const _mirrorDefine = String.fromEnvironment('DSH_UPDATE_MIRROR', defaultValue: updateDownloadOrigin);
+const _mirrorDefine = String.fromEnvironment('DSH_UPDATE_MIRROR', defaultValue: '');
 const _feedDefine = String.fromEnvironment('DSH_UPDATE_FEED', defaultValue: _unset);
 const _mirrorsDefine = String.fromEnvironment('DSH_UPDATE_MIRRORS', defaultValue: _unset);
 const _channelDefine = String.fromEnvironment('DSH_UPDATE_CHANNEL');
 const _betaTokenDefine = String.fromEnvironment('DSH_BETA_CHANNEL_TOKEN');
-const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
+const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: '');
 
 /// Whether this build is pinned to the standalone `DSH Run` preview track.
 bool get isRunUpdateChannel => _channelDefine.trim().toLowerCase() == runUpdateChannel;
@@ -175,12 +178,12 @@ UpdateSources defaultUpdateSources() => buildUpdateSources(
 /// strictly to `<mirror>/run/update.json` (no GitHub, no mirrors, no beta
 /// token); [channelToken] turns on the beta channel at [channelOrigin] ('' = off).
 UpdateSources buildUpdateSources({
-  String mirror = updateDownloadOrigin,
+  String mirror = '',
   String? feed,
   String? accelerators,
   String updateChannel = '',
   String channelToken = '',
-  String channelOrigin = updateMirrorOrigin,
+  String channelOrigin = '',
 }) {
   final origin = mirror.trim().replaceFirst(RegExp(r'/+$'), '');
   if (updateChannel.trim().toLowerCase() == runUpdateChannel) {

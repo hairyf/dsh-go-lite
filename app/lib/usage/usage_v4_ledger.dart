@@ -30,7 +30,6 @@ enum UsageOperation {
   pluginExecute('plugin_execute'),
   onboardingLocal('onboarding_local'),
   onboardingRemote('onboarding_remote'),
-  onboardingTavern('onboarding_tavern'),
   crash('crash'),
   anr('anr');
 
