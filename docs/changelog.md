@@ -2,6 +2,36 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.7.0-lite.1 · 2026-12-07
+
+### 中文
+
+#### DSH Go Lite 首个版本
+
+- 基于 DSH Go 1.7.0 的精简 fork，专注办公场景：本机引擎、远程主机、手机操控、对话与会话、工作区、插件、自动化、分享全部保留。
+- **移除与办公无关的部分**：宠物 / 桌宠 / 悬浮窗 / 宠物包、伙伴小屋（Live2D、记忆、桌面小组件）、酒馆（角色卡、世界书、舞台与角色扮演）、公测星标提示、开屏鲸鱼动画、朗读与语音通话、实时活动，以及它们对应的设置、资源、测试、文档和指南页面。
+- **品牌与安装身份**：应用名改为 DSH Go Lite，Android `applicationId` 改为 `io.github.hairyf.dsh_go_lite`，可与原版 DSH Go 并存安装；通知标题、桌面快捷方式、相册目录、Siri 名称同步更新。
+- **更新来源**：只检查本仓库 `hairyf/dsh-go-lite` 的 GitHub Releases，不再使用原版下载站、镜像或内测通道。
+- **保留的创意工坊**只收主题包；宠物包与伙伴内容不再展示或安装。
+
+#### 说明
+
+本版本为**源码版 Release**，暂不附带 APK：当前没有可用的 Android 签名材料与构建机。如需安装，请按 README 的「从源码构建」自行生成 APK。应用内更新在签名安装包发布前不可用。
+
+### English
+
+#### First DSH Go Lite release
+
+- A trimmed fork of DSH Go 1.7.0 focused on work: the on-device engine, remote hosts, phone control, chats and sessions, workspaces, plugins, schedules and sharing are all kept.
+- **Removed**: pets / desktop pets / floating windows / pet packs, the companion room (Live2D, memory, home-screen widgets), the tavern (character cards, lorebooks, stage and role-play), the beta star prompt, the launch whale animation, read-aloud and voice calls, live activities, plus their settings, assets, tests, docs and guide pages.
+- **Brand and install identity**: the app is now DSH Go Lite with the Android `applicationId` `io.github.hairyf.dsh_go_lite`, so it can be installed next to the original. Notification titles, launcher shortcuts, the gallery album and the Siri name follow.
+- **Update source**: only this repository's GitHub Releases (`hairyf/dsh-go-lite`); the upstream download site, mirrors and beta channel are no longer used.
+- The Workshop now publishes and installs themes only; pet packs and companion content are not shown.
+
+#### Note
+
+This is a **source-only release** without an APK: no Android signing material or build machine is available yet. To install, build the APK from source as described in the README. In-app updates stay unavailable until signed builds are published.
+
 ## 1.7.0 · 2026-12-06
 
 ### 中文
