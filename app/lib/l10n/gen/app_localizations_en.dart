@@ -8963,6 +8963,9 @@ class L10nEn extends L10n {
   String get hubQuickPanelItemsNone => 'Nothing chosen: a left swipe won\'t open it';
 
   @override
+  String get hubAboutWebsite => 'Personal website';
+
+  @override
   String get iosSaveToFiles => 'Save to Files';
 
   @override

@@ -15602,6 +15602,12 @@ abstract class L10n {
   /// **'没有选择，左滑不会打开'**
   String get hubQuickPanelItemsNone;
 
+  /// No description provided for @hubAboutWebsite.
+  ///
+  /// In zh, this message translates to:
+  /// **'个人网站'**
+  String get hubAboutWebsite;
+
   /// No description provided for @iosSaveToFiles.
   ///
   /// In zh, this message translates to:

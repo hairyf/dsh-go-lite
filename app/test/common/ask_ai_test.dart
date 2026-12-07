@@ -88,7 +88,7 @@ void main() {
       ]) {
         expect(request.text, startsWith('关于 DSH Go Lite App：'));
         expect(request.attachments, isEmpty);
-        expect(request.note, '这台主机没有 DSH Go 使用说明，回答可能不准确');
+        expect(request.note, '这台主机没有 DSH Go Lite 使用说明，回答可能不准确');
       }
     });
 

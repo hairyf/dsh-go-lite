@@ -8451,6 +8451,9 @@ class L10nZh extends L10n {
   String get hubQuickPanelItemsNone => '没有选择，左滑不会打开';
 
   @override
+  String get hubAboutWebsite => '个人网站';
+
+  @override
   String get iosSaveToFiles => '存到「文件」';
 
   @override
